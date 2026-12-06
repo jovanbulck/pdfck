@@ -255,6 +255,21 @@
     { "name": "bad-camera-ready-body-too-long",
       "purpose": "final paper whose body runs onto page 19: the CFP limits still apply",
       "ok": false, "findings": [["error", "page-limit"]],
+      "cameraReady": true },
+
+    { "name": "good-baseline",
+      "purpose": "the anonymized baseline as a final paper: its authors are not named",
+      "ok": false, "findings": [["error", "authors"]],
+      "cameraReady": true },
+
+    { "name": "good-no-author-institute",
+      "purpose": "LNCS's 'No Author Given' in a final paper",
+      "ok": false, "findings": [["error", "authors"]],
+      "cameraReady": true },
+
+    { "name": "good-metadata-anonymous",
+      "purpose": "a final paper whose metadata still gives an anonymous author",
+      "ok": false, "findings": [["error", "authors"], ["warning", "metadata"]],
       "cameraReady": true }
   ]
 }

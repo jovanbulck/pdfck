@@ -288,6 +288,26 @@
     { "name": "bad-camera-ready-no-open-science",
       "purpose": "final paper without the Open Science appendix (named in its title only)",
       "ok": false, "findings": [["error", "open-science"]],
+      "cameraReady": true },
+
+    { "name": "good-baseline",
+      "purpose": "the anonymized baseline as a final paper: its authors are not named",
+      "ok": false, "must": [["error", "authors"]],
+      "cameraReady": true },
+
+    { "name": "good-author-empty",
+      "purpose": "an empty author block in a final paper",
+      "ok": false, "must": [["error", "authors"]],
+      "cameraReady": true },
+
+    { "name": "good-unmodified-template",
+      "purpose": "the template's placeholder authors ('Your N. Here') in a final paper",
+      "ok": false, "must": [["error", "authors"]],
+      "cameraReady": true },
+
+    { "name": "good-metadata-anonymous",
+      "purpose": "a final paper whose metadata still says 'Anonymous Submission'",
+      "ok": false, "must": [["error", "authors"], ["warning", "metadata"]],
       "cameraReady": true }
   ]
 }

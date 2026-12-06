@@ -277,6 +277,16 @@ const MESSAGES = {
       "; submissions should be anonymized -- use e.g. 'Anonymous Submission'",
   },
 
+  // camera-ready: the other way round, the authors must be named
+  "authors": {
+    rule: "authors",
+    level: "error",
+    text: ({ text }) =>
+      (text ? `the author block ("${text.slice(0, 40)}") looks anonymized`
+            : "page 1 has no author block") +
+      "; final papers name the authors and their affiliations",
+  },
+
   // contact details beside an otherwise anonymized author block
   "anonymity-contact": {
     rule: "anonymity",
@@ -360,6 +370,14 @@ const MESSAGES = {
       `no '${title}' section heading found; this appendix is ` +
       `${required ? "required" : "strongly encouraged where applicable"} ` +
       "(see CFP)",
+  },
+
+  "metadata-blinded": {
+    rule: "metadata",
+    level: "warning",
+    text: ({ author }) =>
+      `the PDF metadata still gives '${author}' as the author; final papers ` +
+      "should name the authors there, or leave the field empty",
   },
 
   "metadata": {
@@ -1182,7 +1200,13 @@ function checkFrontMatter(doc, r) {
     : [];
   const blinded = (l) => ANON_RE.test(l.text) || r.placeholderRe.test(l.text);
   if (!r.anonymous) {
-    // camera-ready: the authors are named
+    // camera-ready: the authors are named (when the abstract marks where the
+    // author block ends, so it can be told apart)
+    const shown = block.find(blinded);
+    if (abstract && (shown || !block.length)) {
+      findings.push(report("authors", { text: shown?.text },
+                           { page: 1, bbox: asList(shown || title.at(-1)) }));
+    }
   } else if (block.length && !block.some(blinded)) {
     const affil = block.find((l) => AFFIL_RE.test(l.text));
     const shown = affil || block[0];
@@ -1306,11 +1330,14 @@ function checkSelfCitation(doc, r) {
 
 // Submissions are anonymized: no author name in the PDF metadata. A field
 // that is itself blinded ("Anonymous Submission", the unfilled template
-// placeholder) names nobody, so it is fine.
+// placeholder) names nobody, so it is fine -- except in a final paper, which
+// should name the authors there too (or leave the field empty).
 function checkMetadata(doc, r) {
   const author = (doc.author || "").trim();
-  if (!r.anonymous || !author || ANON_RE.test(author) || r.placeholderRe.test(author)) return [];
-  return [report("metadata", { author })];
+  const blinded = ANON_RE.test(author) || r.placeholderRe.test(author);
+  if (!author) return [];
+  if (!r.anonymous) return blinded ? [report("metadata-blinded", { author })] : [];
+  return blinded ? [] : [report("metadata", { author })];
 }
 
 const CHECKS = [checkPageSize, checkTextBlock, checkFont, checkSizes,
