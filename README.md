@@ -56,7 +56,7 @@ The table lists the USENIX Security '27 rules; DIMVA '27 differs as follows
 | `heading-space` | no whitespace removal | ≥ 2 headings with < 10.5 pt above (template ~13.7 pt)                              | ❌ error                          |
 | `title-space`   | no whitespace removal | whitespace below the page-1 title ≥ 20 pt (template ~30 pt)                        | ❌ error (⚠️ < 24)                |
 | `front-matter`  | front matter not squeezed | page-1 body (abstract) starts ≥ 2.8" down (template reserves ~3.5"); above that, the fixed title area was reclaimed (an empty author block is fine) | ❌ error                          |
-| `anonymity`     | anonymous submission  | author block has an "Anonymous…"-style marker; names, affiliations, e-mail flagged | ❌ error                          |
+| `anonymity`     | anonymous submission  | author block has an "Anonymous…"-style marker; names, affiliations, e-mail flagged; an e-mail address or ORCID iD beside a blinded block, and self-citations ("our previous work", "In [3], we showed") warn | ❌ error (⚠️ contact details, self-citations) |
 | `page-limit`    | body ≤ 13 pages       | body ends where the first appendix / References heading begins; must fit 13 pages (a heading at the top of page 14 = exactly 13 pages is fine; appendices don't count); a body under 7 pages, or no References heading, warns | ❌ error (⚠️ if no such heading, no References, or a short body) |
 | `open-science`  | required appendix     | "Open Science" heading present                                                     | ❌ error                          |
 | `ethics`        | encouraged appendix   | an "Ethics…"-style heading present                                                 | ⚠️ warning                        |

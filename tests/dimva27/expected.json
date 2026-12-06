@@ -210,6 +210,22 @@
       "purpose": "the appendices squeezed with \\linespread to fit their 2 pages",
       "ok": false, "findings": [["error", "leading"]] },
 
+    { "name": "warn-contact-email",
+      "purpose": "an anonymized author block that still shows an e-mail address",
+      "ok": false, "findings": [["warning", "anonymity"]] },
+
+    { "name": "warn-contact-orcid",
+      "purpose": "an anonymized author block that still shows an ORCID iD",
+      "ok": false, "findings": [["warning", "anonymity"]] },
+
+    { "name": "warn-self-citation",
+      "purpose": "the body cites the authors' own earlier paper ('our previous work')",
+      "ok": false, "findings": [["warning", "anonymity"]] },
+
+    { "name": "good-third-person",
+      "purpose": "prior work cited in the third person ('as we showed in Section 2')",
+      "ok": true, "findings": [] },
+
     { "name": "warn-no-refs",
       "purpose": "no bibliography: the body ends at the appendices, with a warning",
       "ok": false, "findings": [["warning", "page-limit"]] },

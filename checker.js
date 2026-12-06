@@ -78,6 +78,20 @@ const CAPTION_RE = /^(figure|table|listing|algorithm)\s*\d{1,2}\s*[.:]/i;
 const ABSTRACT_RE = /^Abstract\b/;
 const ANON_RE = /anonym|blind|redact|omitt|under (review|submission)|(paper|submission)\s*(#|no\b|number|id)/i;
 const AFFIL_RE = /universit|institut|college|laborator|department|school|academ|polytech|\.edu\b|\.ac\.|@/i;
+// an e-mail address or an ORCID iD (LNCS sets it in math: minus signs)
+const CONTACT_RE = /[\w.+-]+@[\w-]+\.[\w.-]+|\b(\d{4}[-−]){3}\d{3}[\dX]\b/;
+// the authors naming a publication as their own: "our previous work", "our
+// paper [3]", "In [12], we showed", "we previously proposed [5]"; "as we
+// (previously) showed in Section 3" names no publication
+const PUB = "(works?|papers?|stud(y|ies)|publications?|articles?)";
+const CITE = "\\[[\\d,\\s–-]+\\]";
+const SELF_CITE_RE = new RegExp(
+  `\\b(our|my) (own )?(previous|prior|earlier|past|recent) ${PUB}\\b` +
+  `|\\b(our|my) (own )?${PUB} ${CITE}` +
+  `|\\bin ${CITE},? we (show|showed|shown|propose|proposed|present|presented|` +
+  "introduced?|demonstrated?)\\b" +
+  "|\\bwe (have )?previously (published|proposed|presented|showed|shown|" +
+  `introduced|demonstrated) (in )?${CITE}`, "i");
 
 // --- author-facing messages and levels -------------------------------------
 // Everything an author can see -- each finding's rule id, its error/warning
@@ -260,6 +274,23 @@ const MESSAGES = {
       `the author block ("${text.slice(0, 40)}") does not look anonymized` +
       (affil ? " and appears to name an affiliation or e-mail address" : "") +
       "; submissions should be anonymized -- use e.g. 'Anonymous Submission'",
+  },
+
+  // contact details beside an otherwise anonymized author block
+  "anonymity-contact": {
+    rule: "anonymity",
+    level: "warning",
+    text: ({ text }) =>
+      `page 1 shows an e-mail address or ORCID iD ("${text.slice(0, 40)}") ` +
+      "above the abstract; submissions should be anonymized",
+  },
+
+  "anonymity-self-cite": {
+    rule: "anonymity",
+    level: "warning",
+    text: ({ text, pages }) =>
+      `page(s) ${pageList(pages)} cite the authors' own work ("${text}"); ` +
+      "refer to your prior work in the third person",
   },
 
   "page-limit-unknown": {
@@ -1134,6 +1165,12 @@ function checkFrontMatter(doc, r) {
     const shown = affil || block[0];
     findings.push(report("anonymity", { text: shown.text, affil: !!affil },
                          { page: 1, bbox: asList(shown) }));
+  } else {
+    const contact = block.find((l) => CONTACT_RE.test(l.text));
+    if (contact) {
+      findings.push(report("anonymity-contact", { text: contact.text },
+                           { page: 1, bbox: asList(contact) }));
+    }
   }
   return findings;
 }
@@ -1200,6 +1237,26 @@ function checkRequiredSections(doc, r) {
   return findings;
 }
 
+// Anonymized papers cite their own prior work in the third person. A phrase
+// may break across lines, so each line is read together with the next.
+function checkSelfCitation(doc, r) {
+  const hits = [];
+  for (const p of doc.pages) {
+    for (const [i, l] of p.lines.entries()) {
+      const next = p.lines[i + 1]?.text || "";
+      const text = l.text.endsWith("-") ? l.text.slice(0, -1) + next
+                                        : `${l.text} ${next}`;
+      const m = SELF_CITE_RE.exec(text);
+      if (m && m.index < l.text.length) hits.push({ l, page: p.number, text: m[0] });
+    }
+  }
+  if (!hits.length) return [];
+  const pages = [...new Set(hits.map((h) => h.page))];
+  return [report("anonymity-self-cite", { text: hits[0].text, pages },
+                 { page: hits[0].page, pages,
+                   boxes: hits.map((h) => [h.page, asList(h.l)]) })];
+}
+
 // Submissions are anonymized: no author name in the PDF metadata. A field
 // that is itself blinded ("Anonymous Submission", the unfilled template
 // placeholder) names nobody, so it is fine.
@@ -1212,7 +1269,8 @@ function checkMetadata(doc, r) {
 const CHECKS = [checkPageSize, checkTextBlock, checkFont, checkSizes,
                 checkLeading, checkTwoColumn, checkColumnSep,
                 checkHeadingSpace, checkFrontMatter, checkPageLimit,
-                checkPartLimits, checkRequiredSections, checkMetadata];
+                checkPartLimits, checkRequiredSections, checkSelfCitation,
+                checkMetadata];
 
 // --- entry points -------------------------------------------------------------
 // -----------------------------------------------------------------------------
