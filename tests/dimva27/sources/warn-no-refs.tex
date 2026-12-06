@@ -1,0 +1,74 @@
+% =============================================================================
+% warn-no-refs -- no bibliography at all.
+%
+% The appendix heading still ends the body, but a paper without references
+% is likely incomplete: the checker warns.
+%
+% Expected checker outcome: PASS with warning [page-limit].
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+
+\begin{document}
+\title{A Submission Without a Bibliography}
+\titlerunning{A Submission Without a Bibliography}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution(s)}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-5]
+
+\subsection{Contributions}
+\lipsum[6-7]
+\begin{enumerate}
+\item A first contribution, stated in one line.
+\item A second contribution, stated in one line.
+\end{enumerate}
+
+\section{Design}
+\lipsum[8-9]
+\begin{figure}
+\centering
+\rule{0.6\textwidth}{3cm}
+\caption{A figure caption that is long enough to wrap onto a second line in
+the small caption font of the template.}
+\end{figure}
+\subsubsection{A run-in subsubsection.}
+\lipsum[10-11]
+\paragraph{A run-in paragraph.}
+\lipsum[12-13]
+
+\section{Evaluation}
+\lipsum[14-16]
+\begin{table}
+\caption{A table caption above the table.}
+\centering
+\begin{tabular}{lrr}
+\hline
+System & Time (s) & Memory (MB) \\
+\hline
+Baseline & 12.3 & 456 \\
+Ours & 4.5 & 123 \\
+\hline
+\end{tabular}
+\end{table}
+\lipsum[17-20]
+
+\section{Conclusion}
+\lipsum[21-22]
+
+
+\appendix
+\section{Additional Results}
+\lipsum[23-24]
+\end{document}

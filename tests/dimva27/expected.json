@@ -207,6 +207,10 @@
 
     { "name": "bad-appendix-linespread",
       "purpose": "the appendices squeezed with \\linespread to fit their 2 pages",
-      "ok": false, "findings": [["error", "leading"]] }
+      "ok": false, "findings": [["error", "leading"]] },
+
+    { "name": "warn-no-refs",
+      "purpose": "no bibliography: the body ends at the appendices, with a warning",
+      "ok": false, "findings": [["warning", "page-limit"]] }
   ]
 }

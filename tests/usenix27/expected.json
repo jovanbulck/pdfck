@@ -230,6 +230,10 @@
 
     { "name": "bad-squeeze-titlesec",
       "purpose": "squeeze deck: titlesec-compressed section spacing",
-      "ok": false, "must": [["error", "heading-space"]] }
+      "ok": false, "must": [["error", "heading-space"]] },
+
+    { "name": "warn-no-refs",
+      "purpose": "no bibliography: the body ends at the appendices, with a warning",
+      "ok": false, "findings": [["warning", "page-limit"]] }
   ]
 }
