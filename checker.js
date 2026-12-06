@@ -615,12 +615,15 @@ export function analyze(doc, rules) {
 // Gaps next to footnote- or table-sized text are excluded, and pages after
 // the one where the bibliography/appendices start are free (see analyze;
 // the marker page itself still holds body text above the heading), so
-// legitimately denser text cannot skew the line-spacing measurement.
+// legitimately denser text cannot skew the line-spacing measurement --
+// except appendices with a page budget of their own (see budgetedParts).
 function bodyGaps(doc) {
   const result = [];
   const proseWidth = PROSE_MIN_FRAC * (doc.window.x.hi - doc.window.x.lo);
+  const appendix = doc.parts.find((part) => part.what === "appendices");
   for (const p of doc.pages) {
-    if (p.number > doc.bodyEndPage) continue;
+    if (p.number > doc.bodyEndPage && !(appendix
+        && p.number >= appendix.start.page && p.number <= appendix.end)) continue;
     for (const [gap, above, below, wAbove] of p.gaps) {
       if (Math.abs(above - doc.bodySize) <= BODY_TOL
           && Math.abs(below - doc.bodySize) <= BODY_TOL
@@ -708,8 +711,8 @@ function appendixStart(doc, heads, rules) {
 }
 
 // The parts after the body that have their own page budget, in page order:
-// [{start, what, limit, end}], where `end` is the part's last page -- the
-// page the next part starts on if this one's text runs onto it.
+// [{start, what, limit, end, next}], where `end` is the part's last page --
+// the page the next part starts on if this one's text runs onto it.
 function budgetedParts(doc, rules) {
   if (!rules.refsPages) return [];
   const heads = [...headings(doc)];
@@ -725,7 +728,7 @@ function budgetedParts(doc, rules) {
     const next = parts[i + 1]?.[0];
     const end = !next ? last
       : bodyPrecedes(doc, next, true) ? next.page : next.page - 1;
-    return { start, what, limit, end };
+    return { start, what, limit, end, next };
   });
 }
 
@@ -858,6 +861,17 @@ function* sizeRoles(doc, r) {
     yield ["heading-size", `\\${"sub".repeat(i)}section headings`, want,
            lines.filter((l) => headingDepth(doc, l) === i + 1)];
   }
+  const refs = doc.parts.find((part) => part.what === "bibliography");
+  if (r.refsPt && refs) {
+    yield ["refs-size", "bibliography entries", r.refsPt, partLines(doc, refs)];
+  }
+}
+
+// The text lines of a budgeted part, between its heading and the next part's.
+function partLines(doc, { start, end, next }) {
+  return doc.pages.slice(start.page - 1, end).flatMap((p) => p.lines.filter((l) =>
+    solid(l) && (p.number > start.page || l.y0 > start.y1)
+    && (!next || p.number < next.page || l.y1 <= next.y0)));
 }
 
 // The template fixes the size of the abstract, of float captions, of run-in

@@ -32,7 +32,8 @@ The table lists the USENIX Security '27 rules; DIMVA '27 differs as follows
 - `one-column` instead of `two-column` and `column-sep`: the layout must not
   look two-column, and no page may set text in two columns (multicol).
 - `page-limit`: body ≤ 18 pages, then the bibliography ≤ 5 and the appendices
-  (lettered sections) ≤ 2 pages, in either order.
+  (lettered sections) ≤ 2 pages, in either order; `refs-size`: the
+  bibliography stays 9 pt, and `leading` covers the appendices too.
 - No required sections; front-matter and heading-space thresholds re-measured
   on the LNCS template.
 

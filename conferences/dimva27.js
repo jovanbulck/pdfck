@@ -43,6 +43,7 @@ export default Object.freeze({
   paragraphPt: null,        // labels are italic, which we do not detect
   headingPt: [12, 10, 10],  // \section, \subsection, \subsubsection: the
                             // template's \large, \normalsize and \normalsize
+  refsPt: 9,                // the bibliography, \small: it has a page budget
   sizeTol: 0.35,            // measurement noise around a nominal size
 
   titlePt: [13, 17],        // the \Large title is ~14.3 pt

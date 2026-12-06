@@ -1,0 +1,96 @@
+% =============================================================================
+% bad-refs-font -- the bibliography shrunk to \scriptsize.
+%
+% The template sets it in \small (9 pt); shrinking it fits more entries in
+% the bibliography's 5 pages.
+%
+% Expected checker outcome: FAIL with error [refs-size].
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+
+\begin{document}
+\title{A Submission With a Shrunken Bibliography}
+\titlerunning{A Submission With a Shrunken Bibliography}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution(s)}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-5]
+
+\subsection{Contributions}
+\lipsum[6-7]
+\begin{enumerate}
+\item A first contribution, stated in one line.
+\item A second contribution, stated in one line.
+\end{enumerate}
+
+\section{Design}
+\lipsum[8-9]
+\begin{figure}
+\centering
+\rule{0.6\textwidth}{3cm}
+\caption{A figure caption that is long enough to wrap onto a second line in
+the small caption font of the template.}
+\end{figure}
+\subsubsection{A run-in subsubsection.}
+\lipsum[10-11]
+\paragraph{A run-in paragraph.}
+\lipsum[12-13]
+
+\section{Evaluation}
+\lipsum[14-16]
+\begin{table}
+\caption{A table caption above the table.}
+\centering
+\begin{tabular}{lrr}
+\hline
+System & Time (s) & Memory (MB) \\
+\hline
+Baseline & 12.3 & 456 \\
+Ours & 4.5 & 123 \\
+\hline
+\end{tabular}
+\end{table}
+\lipsum[17-20]
+
+\section{Conclusion}
+\lipsum[21-22]
+
+{\let\small\scriptsize
+\begin{thebibliography}{99}
+\bibitem{r1x1} Author, F., Author, S.: Title of proceedings paper 1.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x2} Author, F., Author, S.: Title of proceedings paper 1.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x3} Author, F., Author, S.: Title of proceedings paper 1.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x4} Author, F., Author, S.: Title of proceedings paper 1.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x5} Author, F., Author, S.: Title of proceedings paper 1.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x6} Author, F., Author, S.: Title of proceedings paper 1.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x7} Author, F., Author, S.: Title of proceedings paper 1.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x8} Author, F., Author, S.: Title of proceedings paper 1.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\newpage
+\bibitem{r2x1} Author, F., Author, S.: Title of proceedings paper 2.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x2} Author, F., Author, S.: Title of proceedings paper 2.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x3} Author, F., Author, S.: Title of proceedings paper 2.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x4} Author, F., Author, S.: Title of proceedings paper 2.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x5} Author, F., Author, S.: Title of proceedings paper 2.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x6} Author, F., Author, S.: Title of proceedings paper 2.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x7} Author, F., Author, S.: Title of proceedings paper 2.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x8} Author, F., Author, S.: Title of proceedings paper 2.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\end{thebibliography}
+\newpage
+}
+
+\appendix
+\section{Additional Results}
+\lipsum[23-24]
+\end{document}

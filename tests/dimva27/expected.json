@@ -70,8 +70,8 @@
       "ok": false, "findings": [["error", "heading-space"]] },
 
     { "name": "bad-heading-font",
-      "purpose": "\\section headings shrunk to body size",
-      "ok": false, "findings": [["error", "heading-size"]] },
+      "purpose": "\\section headings shrunk to body size (the appendix heading too, so it no longer ends the bibliography)",
+      "ok": false, "must": [["error", "heading-size"]] },
 
     { "name": "bad-abstract-font",
       "purpose": "abstract in \\scriptsize instead of \\small",
@@ -199,6 +199,14 @@
 
     { "name": "bad-multicol",
       "purpose": "a body section set in two columns with multicol",
-      "ok": false, "findings": [["error", "one-column"]] }
+      "ok": false, "findings": [["error", "one-column"]] },
+
+    { "name": "bad-refs-font",
+      "purpose": "the bibliography shrunk to \\scriptsize to fit its 5 pages",
+      "ok": false, "findings": [["error", "refs-size"]] },
+
+    { "name": "bad-appendix-linespread",
+      "purpose": "the appendices squeezed with \\linespread to fit their 2 pages",
+      "ok": false, "findings": [["error", "leading"]] }
   ]
 }
