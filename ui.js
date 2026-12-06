@@ -4,6 +4,7 @@
 // drawing on a canvas is a plain multiplication by the render scale.
 
 import { VERSION } from "./version.js";
+import CONFERENCES from "./conferences/index.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -66,10 +67,42 @@ startWorker().then(
       "check your network connection, or report this to the chairs";
   });
 
+// --- the conference: ?conf=<id>, else the first profile ---------------------
+
+let conf = new URLSearchParams(location.search).get("conf");
+if (!CONFERENCES[conf]) conf = Object.keys(CONFERENCES)[0];
+for (const [id, profile] of Object.entries(CONFERENCES)) {
+  $("conf").add(new Option(profile.name, id, false, id === conf));
+}
+
+// Point the page's texts at the chosen conference.
+function showConference() {
+  const profile = CONFERENCES[conf];
+  document.title = `pdfck: ${profile.name} PDF format checker`;
+  $("cfp").href = profile.cfp;
+  for (const el of document.querySelectorAll(".block-name")) {
+    el.textContent = profile.blockName;
+  }
+  for (const el of document.querySelectorAll(".gutter")) {
+    el.hidden = profile.columns !== 2;
+  }
+}
+showConference();
+
+$("conf").onchange = () => {
+  conf = $("conf").value;
+  const url = new URL(location.href);
+  url.searchParams.set("conf", conf);
+  history.replaceState(null, "", url);
+  showConference();
+  if (lastFile) check(lastFile); // re-check against the new rules
+};
+
 // --- checking a file ----------------------------------------------------------
 
 let result = null;   // latest check result
 let fileName = "";
+let lastFile = null; // the file shown, re-checked when the conference changes
 let report = "";     // plain-text report for the copy button
 
 $("file").onchange = () => check($("file").files[0]);
@@ -83,6 +116,7 @@ $("drop").ondrop = (e) => {
 
 async function check(file) {
   if (!file) return;
+  lastFile = file;
   fileName = file.name;
   for (const id of ["findings", "pages"]) $(id).innerHTML = "";
   $("pages").classList.remove("hideok");
@@ -95,7 +129,7 @@ async function check(file) {
     const data = await file.arrayBuffer();
     if (workerUsed) await startWorker(); // fresh engine per document
     workerUsed = true;
-    const reply = await ask({ type: "check", data });
+    const reply = await ask({ type: "check", data, conf });
     result = reply.result;
     $("status").textContent = "";
     show(result);
@@ -139,7 +173,7 @@ function show(r) {
   $("hint").hidden = r.findings.length === 0;
 
   const messages = r.findings.map((f) => `${f.level.toUpperCase()} [${f.rule}] ${f.message}`);
-  report = [`USENIX Security '27 format checker v${r.version}: ${fileName}`,
+  report = [`${CONFERENCES[conf].name} format checker v${r.version}: ${fileName}`,
             `${errors ? "ERROR" : warnings ? "WARNING" : "PASS"}: ${stats}`,
             ...messages].join("\n");
 

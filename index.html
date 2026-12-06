@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>USENIX Security '27 PDF format checker</title>
+<title>pdfck: conference submission PDF format checker</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <p class="eyebrow">USENIX Security '27 · Submission Tooling</p>
-  <h1>PDF Format Checker</h1>
-  <p class="byline">Checks the formatting rules in the
-    <a href="https://www.usenix.org/conference/usenixsecurity27/call-for-papers">Call for Papers</a>.
-    The exact <a href="checker.js">checker</a> the chairs run: thresholds,
-    command line, and sources in the
+  <p class="eyebrow">pdfck</p>
+  <h1>Conference Submission PDF Format Checker</h1>
+  <p class="byline">Measures a submission PDF against its conference's
+    formatting rules: page size, text block, fonts, spacing, page limits and
+    anonymity. Thresholds, command line, and sources are in the
     <a href="https://github.com/jovanbulck/usenix27-checker">repository</a>.</p>
 </header>
+
+<div id="conference">
+  <label for="conf">Conference</label>
+  <select id="conf"></select>
+  <a id="cfp" target="_blank" rel="noopener">Call for Papers ↗</a>
+</div>
 
 <label id="drop" for="file">
   <span class="minipage" aria-hidden="true"></span>
   <span>
     <strong>Drop your submission PDF here, or click to browse.</strong>
-    <span class="sub">Checked locally in your browser against the CFP rules;
-      the dashed block is the 7″ × 9″ text area. Nothing is uploaded.</span>
+    <span class="sub">Checked locally in your browser against the conference's rules;
+      the dashed block is the <span class="block-name"></span> text area.
+      Nothing is uploaded.</span>
   </span>
   <input type="file" id="file" accept="application/pdf">
 </label>
@@ -49,8 +55,8 @@
 <div id="toolbar">
   <label class="toggle"><input type="checkbox" id="hideok"> Show only flagged pages</label>
   <span class="legend">
-    <b class="g">green</b> allowed 7″ × 9″ block and column gutter ·
-    <b class="b">blue</b> measured content and gutter ·
+    <b class="g">green</b> allowed <span class="block-name"></span> block<span class="gutter"> and column gutter</span> ·
+    <b class="b">blue</b> measured content<span class="gutter"> and gutter</span> ·
     <b class="r">red</b> reported problem · click a page to zoom</span>
 </div>
 <div id="pages"></div>
@@ -64,7 +70,7 @@
 <script>
   // Module scripts cannot load from file:// pages; explain instead of breaking.
   if (location.protocol === "file:") {
-    document.body.innerHTML = "<h1>USENIX Security '27 PDF format checker</h1>" +
+    document.body.innerHTML = "<h1>pdfck: PDF format checker</h1>" +
       "<p>Browsers do not allow this page to run when opened as a local file " +
       "(<code>file://</code>). Please use the hosted version, or serve it locally " +
       "with <code>python3 -m http.server</code> and open " +

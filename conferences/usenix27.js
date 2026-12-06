@@ -3,6 +3,10 @@
 const IN = 72.0; // PDF points per inch
 
 export default Object.freeze({
+  name: "USENIX Security '27",
+  cfp: "https://www.usenix.org/conference/usenixsecurity27/call-for-papers",
+  blockName: "7″ × 9″",
+
   papers: [["U.S. letter", 8.5 * IN, 11 * IN]],
   pageTol: 2.0,             // +/- tolerance allowed for PDF toolchains
 

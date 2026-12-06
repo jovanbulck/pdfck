@@ -1,6 +1,7 @@
 // Web Worker: owns the MuPDF engine and the currently checked document.
 // A malformed PDF can at worst crash this worker, never the page. The main
-// thread (ui.js) sends {id, type: "check"|"render"} requests and receives
+// thread (ui.js) sends {id, type: "check"|"render"} requests (a check names
+// its conference profile in `conf`, see conferences/index.js) and receives
 // {id, ...} replies; "ready" is announced once the WASM engine has loaded.
 //
 // The engine is imported dynamically so that the message handler exists from
@@ -27,7 +28,8 @@ onmessage = async (event) => {
       if (doc) doc.destroy();
       doc = checker.openDocument(msg.data);
       postMessage({ id: msg.id, type: "result",
-                    result: checker.checkDocument(doc) });
+                    result: checker.checkDocument(doc,
+                                                  checker.CONFERENCES[msg.conf]) });
     } else if (msg.type === "render") {
       const page = doc.loadPage(msg.page - 1);
       const pixmap = page.toPixmap(mupdf.Matrix.scale(msg.scale, msg.scale),

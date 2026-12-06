@@ -4,6 +4,10 @@ const IN = 72.0; // PDF points per inch
 const CM = IN / 2.54;
 
 export default Object.freeze({
+  name: "DIMVA '27",
+  cfp: "https://www.dimva.org/dimva2027/#cfp",
+  blockName: "12.2 × 19.3 cm",
+
   papers: [["U.S. letter", 8.5 * IN, 11 * IN],  // the CFP names neither, and
            ["A4", 21 * CM, 29.7 * CM]],         // the block sits alike on both
   pageTol: 2.0,             // +/- tolerance allowed for PDF toolchains

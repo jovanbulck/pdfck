@@ -8,13 +8,15 @@ Call for Papers, with one profile per conference in `conferences/`:
 
 The same code runs for authors and chairs.
 
-- **Browser**: drop your PDF on the page. Runs fully client-side (MuPDF
-  WebAssembly in a Web Worker): the PDF never leaves your machine.
+- **Browser**: pick the conference (or link to `?conf=dimva27`) and drop your
+  PDF on the page. Runs fully client-side (MuPDF WebAssembly in a Web
+  Worker): the PDF never leaves your machine.
 - **CLI** (Node 18+, nothing to install):
 
   ```
   node cli.js paper.pdf            # exit 0 = clean, 1 = warnings only, 2 = errors
   node cli.js *.pdf --json         # batch mode, one JSON line per file
+  node cli.js paper.pdf --conf=dimva27
   ```
 
 - Local hosting: any static file server in the repo root, e.g.
