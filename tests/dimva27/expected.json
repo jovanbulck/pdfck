@@ -241,6 +241,20 @@
 
     { "name": "good-no-author-institute",
       "purpose": "neither \\author nor \\institute: the class's defaults name nobody",
-      "ok": true, "findings": [] }
+      "ok": true, "findings": [] },
+
+    { "name": "good-camera-ready",
+      "purpose": "compliant final paper: named authors with ORCID and e-mail, acknowledgments",
+      "ok": true, "findings": [],
+      "cameraReady": true },
+
+    { "name": "good-camera-ready",
+      "purpose": "the same final paper checked as a submission: the named authors fail",
+      "ok": false, "must": [["error", "anonymity"]] },
+
+    { "name": "bad-camera-ready-body-too-long",
+      "purpose": "final paper whose body runs onto page 19: the CFP limits still apply",
+      "ok": false, "findings": [["error", "page-limit"]],
+      "cameraReady": true }
   ]
 }

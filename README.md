@@ -18,6 +18,7 @@ The same code runs for authors and chairs.
   node cli.js paper.pdf            # exit 0 = clean, 1 = warnings only, 2 = errors
   node cli.js *.pdf --json         # batch mode, one JSON line per file
   node cli.js paper.pdf --conf=dimva27
+  node cli.js paper.pdf --camera-ready   # the rules for final papers
   ```
 
 - Local hosting: any static file server in the repo root, e.g.
@@ -40,6 +41,16 @@ The table lists the USENIX Security '27 rules; DIMVA '27 differs as follows
   appendices too.
 - No required sections; front-matter and heading-space thresholds re-measured
   on the LNCS template.
+
+Camera-ready mode checks final papers against each CFP's rules for them
+(the `camera` fields of the profile):
+
+- USENIX Security '27: the authors are named (no anonymity checks); at most
+  20 pages in all, bibliography and appendices included, with no separate
+  body limit; `page-numbers`: page numbers suppressed. Open Science stays
+  required and Ethical Considerations encouraged.
+- DIMVA '27: the authors are named; the CFP sets no separate limits for final
+  papers, so its page budgets still apply.
 
 | rule            | requirement (CFP)     | measured                                                                           | level                             |
 |-----------------|-----------------------|------------------------------------------------------------------------------------|-----------------------------------|

@@ -1,0 +1,48 @@
+% =============================================================================
+% bad-camera-ready-no-open-science -- a final paper without the Open Science appendix.
+%
+% The appendix remains required in the final version.
+%
+% Expected checker outcome (camera-ready mode): FAIL with error [open-science].
+% =============================================================================
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix}
+\usepackage{lipsum}
+\pagestyle{empty}
+
+\date{}
+\title{\Large \bf A Final Paper Without Open Science}
+\author{{\rm Alice Example}\\Example University\\alice@example.edu
+  \and {\rm Bob Example}\\Example Institute\\bob@example.org}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\lipsum[1][1-5]
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-4]
+
+\section{Design}
+\lipsum[5-7]
+
+\section{Evaluation}
+\lipsum[8-9]
+
+\section*{Acknowledgments}
+This work was funded by an example grant.
+
+\appendix
+\section*{Ethical Considerations}
+This synthetic test paper raises no ethical concerns.
+
+\begin{thebibliography}{2}
+\bibitem{osbook} R.~H.\ Arpaci-Dusseau and A.~C.\ Arpaci-Dusseau.
+  \emph{Operating Systems: Three Easy Pieces}. Arpaci-Dusseau Books, 2015.
+\bibitem{esx} C.~A.\ Waldspurger. Memory resource management in VMware ESX
+  server. In \emph{OSDI}, 2002.
+\end{thebibliography}
+\end{document}

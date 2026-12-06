@@ -75,4 +75,16 @@ export default Object.freeze({
     ["open-science", "Open Science", /open science/i, true],
     ["ethics", "Ethics / Ethical Considerations", /ethic/i, false],
   ],
+  anonymous: true,          // double-blind: the anonymity checks apply
+
+  // Final papers (camera-ready mode), per the CFP and the instructions for
+  // accepted papers: authors named, at most 20 pages in all (bibliography
+  // and appendices included), page numbers suppressed. Open Science stays
+  // required and Ethical Considerations strongly encouraged, as above.
+  camera: {
+    anonymous: false,
+    bodyPages: null,
+    totalPages: 20,
+    pageNumbers: false,
+  },
 });

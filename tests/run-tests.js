@@ -8,7 +8,7 @@
 // for how to add a case.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { checkPdf } from "../checker.js";
+import { checkPdf, profileFor } from "../checker.js";
 
 const here = (p) => new URL(p, import.meta.url);
 const confs = readdirSync(here(".")).filter((d) =>
@@ -29,7 +29,8 @@ for (const spec of cases) {
   const pdf = readFileSync(here(`${spec.conf}/pdfs/${spec.name}.pdf`));
   // the cases are short papers: the short-body warning is off unless a case
   // sets it through "rules", which override the profile
-  const rules = { ...spec.profile, minBodyPages: 0, ...spec.rules };
+  const base = spec.cameraReady ? profileFor(spec.conf, true) : spec.profile;
+  const rules = { ...base, minBodyPages: 0, ...spec.rules };
   const result = checkPdf(pdf, rules);
   const problems = [];
 
@@ -62,11 +63,12 @@ for (const spec of cases) {
     problems.push("not strict JSON: unpaired surrogate escape in the output");
   }
 
+  const mode = spec.cameraReady ? " [camera-ready]" : "";
   if (problems.length === 0) {
-    console.log(`PASS ${spec.conf}/${spec.name}  (${spec.purpose})`);
+    console.log(`PASS ${spec.conf}/${spec.name}${mode}  (${spec.purpose})`);
   } else {
     failed++;
-    console.log(`FAIL ${spec.conf}/${spec.name}  (${spec.purpose})`);
+    console.log(`FAIL ${spec.conf}/${spec.name}${mode}  (${spec.purpose})`);
     for (const p of problems) console.log(`     ${p}`);
     for (const f of result.findings) {
       console.log(`     reported: ${f.level} [${f.rule}] ${f.message}`);

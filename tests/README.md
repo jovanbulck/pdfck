@@ -30,6 +30,8 @@ build.sh              # recompile from source (needs TeX Live)
 Adding a case: copy `<conf>/sources/good-baseline.tex`, introduce exactly one
 deviation (document it in the header), build, verify with `cli.js`, add to
 `<conf>/expected.json`, run the suite, commit the `.tex` (CI commits the `.pdf`).
+A case with `"cameraReady": true` is checked against the conference's rules
+for final papers; a PDF may appear twice, once in each mode.
 The cases are short papers, so the runner turns the short-body warning off
 (`minBodyPages: 0`) unless a case sets it in its `rules`, which override the
 conference profile for that case.

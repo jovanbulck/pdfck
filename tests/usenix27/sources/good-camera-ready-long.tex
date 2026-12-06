@@ -1,0 +1,64 @@
+% =============================================================================
+% good-camera-ready-long -- a final paper using all 20 pages.
+%
+% Its body runs well past the 13 pages a submission may have: final papers
+% only have the 20-page limit, bibliography and appendices included.
+%
+% Expected checker outcome (camera-ready mode): PASS with zero findings; in submission mode, the body fails [page-limit].
+% =============================================================================
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix}
+\usepackage{lipsum}
+\pagestyle{empty}
+
+\date{}
+\title{\Large \bf A Final Paper Using All Twenty Pages}
+\author{{\rm Alice Example}\\Example University\\alice@example.edu
+  \and {\rm Bob Example}\\Example Institute\\bob@example.org}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\lipsum[1][1-5]
+\end{abstract}
+
+\section{Introduction}
+\lipsum[1-30]
+
+\section{Design}
+\lipsum[31-60]
+
+\section{Evaluation}
+\lipsum[61-90]
+
+\section{Discussion}
+\lipsum[91-120]
+
+\section{Related Work}
+\lipsum[121-150]
+
+\section{Limitations}
+\lipsum[1-30]
+
+\section{Future Work}
+\lipsum[31-42]
+
+\section*{Acknowledgments}
+This work was funded by an example grant.
+
+\appendix
+\section*{Ethical Considerations}
+This synthetic test paper raises no ethical concerns.
+
+\section*{Open Science}
+All artifacts of this test live in the checker repository.
+
+\begin{thebibliography}{2}
+\bibitem{osbook} R.~H.\ Arpaci-Dusseau and A.~C.\ Arpaci-Dusseau.
+  \emph{Operating Systems: Three Easy Pieces}. Arpaci-Dusseau Books, 2015.
+\bibitem{esx} C.~A.\ Waldspurger. Memory resource management in VMware ESX
+  server. In \emph{OSDI}, 2002.
+\end{thebibliography}
+\end{document}

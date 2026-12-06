@@ -1,0 +1,49 @@
+% =============================================================================
+% bad-camera-ready-page-numbers -- a final paper that keeps the page numbers.
+%
+% The template numbers its pages; final papers must suppress them.
+%
+% Expected checker outcome (camera-ready mode): FAIL with error [page-numbers].
+% =============================================================================
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix}
+\usepackage{lipsum}
+
+\date{}
+\title{\Large \bf A Final Paper That Keeps Its Page Numbers}
+\author{{\rm Alice Example}\\Example University\\alice@example.edu
+  \and {\rm Bob Example}\\Example Institute\\bob@example.org}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-5]
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-4]
+
+\section{Design}
+\lipsum[5-7]
+
+\section{Evaluation}
+\lipsum[8-9]
+
+\section*{Acknowledgments}
+This work was funded by an example grant.
+
+\appendix
+\section*{Ethical Considerations}
+This synthetic test paper raises no ethical concerns.
+
+\section*{Open Science}
+All artifacts of this test live in the checker repository.
+
+\begin{thebibliography}{2}
+\bibitem{osbook} R.~H.\ Arpaci-Dusseau and A.~C.\ Arpaci-Dusseau.
+  \emph{Operating Systems: Three Easy Pieces}. Arpaci-Dusseau Books, 2015.
+\bibitem{esx} C.~A.\ Waldspurger. Memory resource management in VMware ESX
+  server. In \emph{OSDI}, 2002.
+\end{thebibliography}
+\end{document}

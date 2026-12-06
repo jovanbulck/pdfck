@@ -15,8 +15,8 @@
 import * as mupdf from "./vendor/mupdf/mupdf.js";
 
 import { VERSION } from "./version.js";
-import CONFERENCES from "./conferences/index.js";
-export { VERSION, CONFERENCES };
+import CONFERENCES, { profileFor } from "./conferences/index.js";
+export { VERSION, CONFERENCES, profileFor };
 export const IN = 72.0; // PDF points per inch
 
 // --- detection heuristics (how we recognize things, not what the CFP says) ---
@@ -51,6 +51,7 @@ const GUTTER_SHARE = 0.5;    // a page with more than this share of its lines
 const COLUMN_LINE_FRAC = 0.35; // a column's line fills this much of the block
                                // width (one-column pages: <= 4 such lines,
                                // two-column ones: 10 or more)
+const PAGE_NUMBER_TOL = 12;  // how far off center a page number may sit (pt)
 const MERGE_GAP = 16;        // fragments this close share a visual row (the
                              // template's column gutter is ~21 pt)
 
@@ -313,8 +314,26 @@ const MESSAGES = {
     rule: "page-limit",
     level: "warning",
     text: ({ n, r }) =>
-      `the main body has only ${n} page(s) of the ${r.bodyPages} allowed; ` +
-      "is this the complete submission?",
+      `the main body has only ${n} page(s)` +
+      (r.bodyPages ? ` of the ${r.bodyPages} allowed` : "") +
+      `; is this the complete ${r.anonymous ? "submission" : "paper"}?`,
+  },
+
+  // camera-ready: the whole paper has a page limit
+  "page-limit-total": {
+    rule: "page-limit",
+    level: "error",
+    text: ({ n, r }) =>
+      `the paper has ${n} pages; final papers may have at most ` +
+      `${r.totalPages}, including the bibliography and appendices`,
+  },
+
+  "page-numbers": {
+    rule: "page-numbers",
+    level: "error",
+    text: ({ pages }) =>
+      `page(s) ${pageList(pages)} carry page numbers; final papers must ` +
+      "suppress them (\\pagestyle{empty})",
   },
 
   "page-limit-exceeded": {
@@ -971,7 +990,8 @@ function checkLeading(doc, r) {
 // In two columns, most lines lie entirely in one half of the page; in one,
 // most do not (heuristic).
 function checkTwoColumn(doc, r) {
-  const body = doc.pages.slice(0, r.bodyPages).flatMap((p) => p.lines);
+  const body = doc.pages.slice(0, r.bodyPages ?? doc.pages.length)
+    .flatMap((p) => p.lines);
   const mid = doc.pages[0].width / 2;
   const split = body.filter((l) => l.x1 < mid || l.x0 > mid).length;
   if (!body.length) return [];
@@ -1161,7 +1181,9 @@ function checkFrontMatter(doc, r) {
                           && l.y1 < abstract.y0)
     : [];
   const blinded = (l) => ANON_RE.test(l.text) || r.placeholderRe.test(l.text);
-  if (block.length && !block.some(blinded)) {
+  if (!r.anonymous) {
+    // camera-ready: the authors are named
+  } else if (block.length && !block.some(blinded)) {
     const affil = block.find((l) => AFFIL_RE.test(l.text));
     const shown = affil || block[0];
     findings.push(report("anonymity", { text: shown.text, affil: !!affil },
@@ -1186,7 +1208,7 @@ function checkFrontMatter(doc, r) {
 // still leaves a full column of body text beside it.
 function checkPageLimit(doc, r) {
   const end = doc.bodyEnd;
-  if (!end) return [report("page-limit-unknown", { r })];
+  if (!end) return r.bodyPages ? [report("page-limit-unknown", { r })] : [];
   const findings = [];
   if (!doc.endMatter.some((l) => REFS_RE.test(l.text))) {
     findings.push(report("page-limit-no-refs", { text: end.text, page: end.page },
@@ -1194,14 +1216,37 @@ function checkPageLimit(doc, r) {
   }
   const n = bodyPrecedes(doc, end, true) ? end.page : end.page - 1;
   if (n < r.minBodyPages) findings.push(report("page-limit-short", { n, r }));
-  const spilled = end.page > r.bodyPages + 1
-    || (end.page === r.bodyPages + 1 && bodyPrecedes(doc, end));
+  const spilled = r.bodyPages && (end.page > r.bodyPages + 1
+    || (end.page === r.bodyPages + 1 && bodyPrecedes(doc, end)));
   if (spilled) {
     findings.push(report("page-limit-exceeded",
                          { text: end.text, page: end.page, r },
                          { page: end.page, bbox: asList(end) }));
   }
   return findings;
+}
+
+// Camera-ready: the whole paper, up to its last page with text, must fit in
+// totalPages (a trailing blank page from \cleardoublepage does not count).
+function checkTotalPages(doc, r) {
+  if (!r.totalPages) return [];
+  const n = Math.max(0, ...doc.pages.filter((p) => solidLines(p).length)
+                                     .map((p) => p.number));
+  return n > r.totalPages ? [report("page-limit-total", { n, r })] : [];
+}
+
+// Camera-ready: no page numbers, i.e. no bare number centered below the text
+// block on most pages (a figure's axis label is neither alone nor centered).
+function checkPageNumbers(doc, r) {
+  if (r.pageNumbers !== false) return [];
+  const bottom = r.blockY0 + r.blockH;
+  const pages = doc.pages.filter((p) => p.lines.some((l) =>
+    /^\d{1,4}$/.test(l.text.trim()) && l.y0 >= bottom
+    && Math.abs((l.x0 + l.x1) / 2 - p.width / 2) <= PAGE_NUMBER_TOL))
+    .map((p) => p.number);
+  return pages.length >= Math.max(2, doc.pages.length / 2)
+    ? [report("page-numbers", { pages }, { page: pages[0], pages })]
+    : [];
 }
 
 // Body text before `end` on its page, in reading order. Only body-size prose
@@ -1241,6 +1286,7 @@ function checkRequiredSections(doc, r) {
 // Anonymized papers cite their own prior work in the third person. A phrase
 // may break across lines, so each line is read together with the next.
 function checkSelfCitation(doc, r) {
+  if (!r.anonymous) return [];
   const hits = [];
   for (const p of doc.pages) {
     for (const [i, l] of p.lines.entries()) {
@@ -1263,15 +1309,15 @@ function checkSelfCitation(doc, r) {
 // placeholder) names nobody, so it is fine.
 function checkMetadata(doc, r) {
   const author = (doc.author || "").trim();
-  if (!author || ANON_RE.test(author) || r.placeholderRe.test(author)) return [];
+  if (!r.anonymous || !author || ANON_RE.test(author) || r.placeholderRe.test(author)) return [];
   return [report("metadata", { author })];
 }
 
 const CHECKS = [checkPageSize, checkTextBlock, checkFont, checkSizes,
                 checkLeading, checkTwoColumn, checkColumnSep,
                 checkHeadingSpace, checkFrontMatter, checkPageLimit,
-                checkPartLimits, checkRequiredSections, checkSelfCitation,
-                checkMetadata];
+                checkPartLimits, checkTotalPages, checkPageNumbers,
+                checkRequiredSections, checkSelfCitation, checkMetadata];
 
 // --- entry points -------------------------------------------------------------
 // -----------------------------------------------------------------------------
@@ -1319,6 +1365,7 @@ export function checkDocument(mupdfDoc, rules = CONFERENCES.usenix27) {
       refs_page: refs ? refs.page : null,
       landmarks,                              // References + appendices, by page
       body_pages_limit: rules.bodyPages,      // ui: "body limit" page caption
+      camera_ready: !!rules.cameraReady,
       block_window: [rules.blockX0, rules.blockY0,   // ui: green overlay
                      rules.blockX0 + rules.blockW, rules.blockY0 + rules.blockH],
       page_boxes: doc.pages.map((p) => asList(contentBBox(p))), // ui: blue
@@ -1345,7 +1392,8 @@ export function checkPdf(data, rules = CONFERENCES.usenix27) {
 
 // Human-readable report, shared by the CLI and the web page's copy button.
 export function formatReport(name, result) {
-  const out = [`== ${name} (checker v${result.version})`];
+  const out = [`== ${name} (checker v${result.version}` +
+               `${result.stats.camera_ready ? ", camera-ready" : ""})`];
   const s = result.stats;
   if (s.pages) {
     const marks = s.landmarks.length

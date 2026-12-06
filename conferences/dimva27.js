@@ -67,4 +67,11 @@ export default Object.freeze({
                             // ~2.96" down, an empty author block ~2.56"
 
   sections: [],             // the CFP requires no particular section
+  anonymous: true,          // double-blind: the anonymity checks apply
+
+  // Final papers (camera-ready mode): the CFP sets no separate limits for
+  // them, so the page budgets above still apply; only the authors are named.
+  camera: {
+    anonymous: false,
+  },
 });

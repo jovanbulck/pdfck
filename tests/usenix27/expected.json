@@ -7,7 +7,8 @@
     "  must:     [level, rule] pairs that must be present -- used for the",
     "            bad-* cases where a trick may trip additional checks.",
     "  rules:    profile values overridden for this case; the runner turns",
-    "            the short-body warning (minBodyPages) off unless set here."
+    "            the short-body warning (minBodyPages) off unless set here.",
+    "  cameraReady: check against the conference's rules for final papers."
   ],
   "cases": [
     { "name": "good-unmodified-template",
@@ -254,6 +255,39 @@
     { "name": "warn-short-body",
       "purpose": "a body far below the page budget, with the short-body warning on",
       "ok": false, "findings": [["warning", "page-limit"]],
-      "rules": { "minBodyPages": 7 } }
+      "rules": { "minBodyPages": 7 } },
+
+    { "name": "good-camera-ready",
+      "purpose": "compliant final paper: named authors, acknowledgments, no page numbers",
+      "ok": true, "findings": [],
+      "cameraReady": true },
+
+    { "name": "good-camera-ready",
+      "purpose": "the same final paper checked as a submission: the named authors fail",
+      "ok": false, "must": [["error", "anonymity"]] },
+
+    { "name": "good-camera-ready-long",
+      "purpose": "final paper using all 20 pages: a body far past 13 pages is fine there",
+      "ok": true, "findings": [],
+      "cameraReady": true },
+
+    { "name": "good-camera-ready-long",
+      "purpose": "the same 20 pages checked as a submission: the body is over 13 pages",
+      "ok": false, "must": [["error", "page-limit"]] },
+
+    { "name": "bad-camera-ready-too-long",
+      "purpose": "final paper of 21 pages: over the 20 in all",
+      "ok": false, "findings": [["error", "page-limit"]],
+      "cameraReady": true },
+
+    { "name": "bad-camera-ready-page-numbers",
+      "purpose": "final paper that keeps the template's page numbers",
+      "ok": false, "findings": [["error", "page-numbers"]],
+      "cameraReady": true },
+
+    { "name": "bad-camera-ready-no-open-science",
+      "purpose": "final paper without the Open Science appendix (named in its title only)",
+      "ok": false, "findings": [["error", "open-science"]],
+      "cameraReady": true }
   ]
 }
