@@ -266,6 +266,15 @@ const MESSAGES = {
       `page ${page}, where "${text.slice(0, 30)}" (its first end heading) begins`,
   },
 
+  // the bibliography and the appendices each have their own page budget
+  "page-limit-part": {
+    rule: "page-limit",
+    level: "error",
+    text: ({ what, limit, from, to }) =>
+      `pages ${from}-${to} hold the ${what}: more than the ${limit} page(s) ` +
+      "the CFP allows",
+  },
+
   "section-missing": {
     rule: ({ rule }) => rule,
     level: ({ required }) => (required ? "error" : "warning"),
@@ -586,6 +595,7 @@ export function analyze(doc, rules) {
       }
     }
   }
+  result.parts = budgetedParts(result, rules);
   return result;
 }
 
@@ -649,9 +659,11 @@ function endMatter(doc, rules) {
   const landmarks = lastLandmarks(doc, heads, rules);
   const start = landmarks.find((l, i) => {
     const next = landmarks[i + 1];
-    // References is never a body mention; an appendix landmark is one unless
-    // the next landmark follows closely (a bibliography can run for pages)
-    return !next || REFS_RE.test(l.text) || next.page - l.page <= APPENDIX_SPAN;
+    // References is never a body mention, nor is the first lettered appendix;
+    // another appendix landmark is one unless the next landmark follows
+    // closely (a bibliography can run for pages)
+    return !next || REFS_RE.test(l.text) || l === appendixStart(doc, heads, rules)
+      || next.page - l.page <= APPENDIX_SPAN;
   });
   return start ? heads.slice(heads.indexOf(start)) : [];
 }
@@ -669,10 +681,41 @@ function lastLandmarks(doc, heads, rules) {
       const titled = hits.filter((l) => l.size >= doc.bodySize + HEADING_BUMP);
       return [exact, titled, hits].find((set) => set.length)?.pop();
     })
+    .concat(appendixStart(doc, heads, rules))
     .filter(Boolean)
     .sort((a, b) => heads.indexOf(a) - heads.indexOf(b));
 }
 
+// The first section-sized heading in the template's appendix style ("A
+// Proofs", "Appendix") that no numbered body section follows: an unnumbered
+// body section can look the same ("A Note on Terminology").
+function appendixStart(doc, heads, rules) {
+  return rules.appendixRe && heads.find((l, i) => rules.appendixRe.test(l.text)
+    && l.size >= doc.bodySize + HEADING_BUMP && l.size < rules.titlePt[0]
+    && !heads.slice(i + 1).some((n) => headingDepth(doc, n)));
+}
+
+// The parts after the body that have their own page budget, in page order:
+// [{start, what, limit, end}], where `end` is the part's last page -- the
+// page the next part starts on if this one's text runs onto it.
+function budgetedParts(doc, rules) {
+  if (!rules.refsPages) return [];
+  const heads = [...headings(doc)];
+  const refs = doc.endMatter.find((l) => REFS_RE.test(l.text));
+  const appendix = appendixStart(doc, heads, rules);
+  const parts = [[refs, "bibliography", rules.refsPages],
+                 [appendix, "appendices", rules.appendixPages]]
+    .filter(([start]) => start && doc.endMatter.includes(start))
+    .sort(([a], [b]) => heads.indexOf(a) - heads.indexOf(b));
+  const last = Math.max(...doc.pages.filter((p) => solidLines(p).length)
+                                    .map((p) => p.number));
+  return parts.map(([start, what, limit], i) => {
+    const next = parts[i + 1]?.[0];
+    const end = !next ? last
+      : bodyPrecedes(doc, next, true) ? next.page : next.page - 1;
+    return { start, what, limit, end };
+  });
+}
 
 // --- the checks: each takes (doc, rules) and returns a list of findings ------
 // -----------------------------------------------------------------------------
@@ -1058,15 +1101,26 @@ function checkPageLimit(doc, r) {
 }
 
 // Body text before `end` on its page, in reading order. Only body-size prose
-// counts: a figure or table carried over from the previous page is not the
-// body running on.
-function bodyPrecedes(doc, end) {
+// counts (unless anySize): a figure or table carried over from the previous
+// page is not the body running on.
+function bodyPrecedes(doc, end, anySize = false) {
   const p = doc.pages[end.page - 1];
   const column = (l) => (l.x0 > p.width / 2 ? 1 : 0);
   return p.lines.some((l) => solid(l)
-    && Math.abs(l.size - doc.bodySize) <= BODY_TOL
+    && (anySize || Math.abs(l.size - doc.bodySize) <= BODY_TOL)
     && (column(l) < column(end)
         || (column(l) === column(end) && l.y1 <= end.y0)));
+}
+
+// After the body, the bibliography and the appendices (in either order) must
+// each fit their own page budget, counted from the page each starts on: a
+// part runs over when it continues past that many pages, into the page where
+// the next part (or the paper) ends.
+function checkPartLimits(doc, r) {
+  return doc.parts.filter(({ start, limit, end }) => end - start.page + 1 > limit)
+    .map(({ start, what, limit, end }) => report("page-limit-part",
+      { what, limit, from: start.page, to: end },
+      { page: start.page, bbox: asList(start) }));
 }
 
 // The CFP appendices must be present (required -> error, else warning).
@@ -1092,7 +1146,7 @@ function checkMetadata(doc, r) {
 const CHECKS = [checkPageSize, checkTextBlock, checkFont, checkSizes,
                 checkLeading, checkTwoColumn, checkColumnSep,
                 checkHeadingSpace, checkFrontMatter, checkPageLimit,
-                checkRequiredSections, checkMetadata];
+                checkPartLimits, checkRequiredSections, checkMetadata];
 
 // --- entry points -------------------------------------------------------------
 // -----------------------------------------------------------------------------
@@ -1120,7 +1174,8 @@ export function checkDocument(mupdfDoc, rules = CONFERENCES.usenix27) {
   const leading = new Map();
   for (const [, gap] of bodyGaps(doc)) tally(leading, gap);
   // where the References and each present appendix begin, in page order
-  const landmarks = [refs, ...rules.sections.map(([, , p]) =>
+  const appendix = appendixStart(doc, doc.endMatter, rules);
+  const landmarks = [refs, appendix, ...rules.sections.map(([, , p]) =>
       doc.endMatter.find((l) => p.test(l.text)))]
     .filter(Boolean)
     .map((h) => ({ text: h.text.slice(0, 30), page: h.page, y: h.y0 }))

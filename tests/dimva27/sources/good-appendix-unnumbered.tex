@@ -1,0 +1,104 @@
+% =============================================================================
+% good-appendix-unnumbered -- an appendix under an unnumbered heading.
+%
+% \section*{Appendix} instead of \appendix lettering: the appendix still
+% ends the bibliography, so a 4-page bibliography plus a 2-page appendix
+% fits.
+%
+% Expected checker outcome: PASS with no findings.
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+
+\begin{document}
+\title{A Paper With an Unnumbered Appendix}
+\titlerunning{A Paper With an Unnumbered Appendix}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution(s)}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2]
+\newpage
+\section{Section 2}
+\lipsum[5-6]
+\newpage
+\section{Section 3}
+\lipsum[6-7]
+\newpage
+\section{Section 4}
+\lipsum[7-8]
+\newpage
+\section{Section 5}
+\lipsum[8-9]
+\newpage
+\section{Section 6}
+\lipsum[9-10]
+\newpage
+\section{Section 7}
+\lipsum[10-11]
+\newpage
+\section{Section 8}
+\lipsum[11-12]
+\newpage
+\section{Section 9}
+\lipsum[12-13]
+\newpage
+\section{Section 10}
+\lipsum[13-14]
+\newpage
+
+\begin{thebibliography}{99}
+\bibitem{r1x1} Author, F., Author, S.: Title of proceedings paper 1.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x2} Author, F., Author, S.: Title of proceedings paper 1.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x3} Author, F., Author, S.: Title of proceedings paper 1.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x4} Author, F., Author, S.: Title of proceedings paper 1.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x5} Author, F., Author, S.: Title of proceedings paper 1.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x6} Author, F., Author, S.: Title of proceedings paper 1.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x7} Author, F., Author, S.: Title of proceedings paper 1.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x8} Author, F., Author, S.: Title of proceedings paper 1.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\newpage
+\bibitem{r2x1} Author, F., Author, S.: Title of proceedings paper 2.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x2} Author, F., Author, S.: Title of proceedings paper 2.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x3} Author, F., Author, S.: Title of proceedings paper 2.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x4} Author, F., Author, S.: Title of proceedings paper 2.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x5} Author, F., Author, S.: Title of proceedings paper 2.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x6} Author, F., Author, S.: Title of proceedings paper 2.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x7} Author, F., Author, S.: Title of proceedings paper 2.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x8} Author, F., Author, S.: Title of proceedings paper 2.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\newpage
+\bibitem{r3x1} Author, F., Author, S.: Title of proceedings paper 3.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x2} Author, F., Author, S.: Title of proceedings paper 3.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x3} Author, F., Author, S.: Title of proceedings paper 3.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x4} Author, F., Author, S.: Title of proceedings paper 3.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x5} Author, F., Author, S.: Title of proceedings paper 3.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x6} Author, F., Author, S.: Title of proceedings paper 3.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x7} Author, F., Author, S.: Title of proceedings paper 3.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x8} Author, F., Author, S.: Title of proceedings paper 3.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\newpage
+\bibitem{r4x1} Author, F., Author, S.: Title of proceedings paper 4.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x2} Author, F., Author, S.: Title of proceedings paper 4.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x3} Author, F., Author, S.: Title of proceedings paper 4.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x4} Author, F., Author, S.: Title of proceedings paper 4.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x5} Author, F., Author, S.: Title of proceedings paper 4.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x6} Author, F., Author, S.: Title of proceedings paper 4.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x7} Author, F., Author, S.: Title of proceedings paper 4.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x8} Author, F., Author, S.: Title of proceedings paper 4.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\end{thebibliography}
+\newpage
+
+\section*{Appendix}
+\lipsum[51-52]
+\newpage
+\lipsum[53-54]
+\newpage
+\end{document}

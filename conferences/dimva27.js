@@ -22,6 +22,10 @@ export default Object.freeze({
   columns: 1,
 
   bodyPages: 18,            // main body before the bibliography
+  refsPages: 5,             // then the bibliography and the appendices, in
+  appendixPages: 2,         // either order (25 pages in all)
+  appendixRe: /^([A-Z](\.\d{1,2})*\s+[A-Z]|Appendix\b)/,  // as \appendix
+                            // letters sections, or one titled "Appendix"
 
   fontRe: null,             // the template's Computer Modern, or Times as in
   fontName: null,           // its sample paper: the CFP fixes no family

@@ -1,0 +1,94 @@
+% =============================================================================
+% good-body-at-limit -- boundary: the bibliography starts right after a full 18-page body.
+%
+% No \newpage before it: the body fills page 18 and the References heading
+% follows on that same page.
+%
+% Expected checker outcome: PASS with no findings.
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+
+\begin{document}
+\title{A Paper Whose References Follow a Full Body}
+\titlerunning{A Paper Whose References Follow a Full Body}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution(s)}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2]
+\newpage
+\section{Section 2}
+\lipsum[5-6]
+\newpage
+\section{Section 3}
+\lipsum[6-7]
+\newpage
+\section{Section 4}
+\lipsum[7-8]
+\newpage
+\section{Section 5}
+\lipsum[8-9]
+\newpage
+\section{Section 6}
+\lipsum[9-10]
+\newpage
+\section{Section 7}
+\lipsum[10-11]
+\newpage
+\section{Section 8}
+\lipsum[11-12]
+\newpage
+\section{Section 9}
+\lipsum[12-13]
+\newpage
+\section{Section 10}
+\lipsum[13-14]
+\newpage
+\section{Section 11}
+\lipsum[14-15]
+\newpage
+\section{Section 12}
+\lipsum[15-16]
+\newpage
+\section{Section 13}
+\lipsum[16-17]
+\newpage
+\section{Section 14}
+\lipsum[17-18]
+\newpage
+\section{Section 15}
+\lipsum[18-19]
+\newpage
+\section{Section 16}
+\lipsum[19-20]
+\newpage
+\section{Section 17}
+\lipsum[20-21]
+\newpage
+\section{Section 18}
+\lipsum[30]
+
+\begin{thebibliography}{8}
+\bibitem{esx} Waldspurger, C.A.: Memory resource management in VMware ESX
+  server. In: OSDI (2002)
+\bibitem{lncs} Author, F., Author, S.: Title of a proceedings paper. In:
+  Editor, F., Editor, S. (eds.) Conference 2016, LNCS, vol.~9999, pp. 1--13.
+  Springer, Heidelberg (2016)
+\end{thebibliography}
+
+\appendix
+\section{Additional Results 1}
+\lipsum[51-52]
+\newpage
+\end{document}

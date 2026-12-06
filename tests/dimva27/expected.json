@@ -21,6 +21,26 @@
       "purpose": "empty author and institute block: the body starts higher, but nothing was squeezed",
       "ok": true, "findings": [] },
 
+    { "name": "good-full-length",
+      "purpose": "the whole budget: 18 body pages, 5 of bibliography, 2 of appendices (25 in all)",
+      "ok": true, "findings": [] },
+
+    { "name": "good-appendix-before-refs",
+      "purpose": "appendices before the bibliography: each part keeps its own budget",
+      "ok": true, "findings": [] },
+
+    { "name": "bad-body-too-long",
+      "purpose": "a 19-page main body",
+      "ok": false, "findings": [["error", "page-limit"]] },
+
+    { "name": "bad-refs-too-long",
+      "purpose": "a 6-page bibliography",
+      "ok": false, "findings": [["error", "page-limit"]] },
+
+    { "name": "bad-appendix-too-long",
+      "purpose": "3 pages of appendices",
+      "ok": false, "findings": [["error", "page-limit"]] },
+
     { "name": "bad-two-column",
       "purpose": "the twocolumn class option",
       "ok": false, "must": [["error", "one-column"]] },
@@ -155,6 +175,26 @@
 
     { "name": "bad-savetrees",
       "purpose": "savetrees (moderate)",
-      "ok": false, "must": [["error", "leading"]] }
+      "ok": false, "must": [["error", "leading"]] },
+
+    { "name": "good-body-at-limit",
+      "purpose": "boundary: the bibliography starts on page 18, right after a full 18-page body",
+      "ok": true, "findings": [] },
+
+    { "name": "bad-body-onto-page19",
+      "purpose": "the body spills a few lines onto page 19, above the References heading",
+      "ok": false, "findings": [["error", "page-limit"]] },
+
+    { "name": "bad-refs-onto-page6",
+      "purpose": "the bibliography spills onto a sixth page, above the appendix heading",
+      "ok": false, "findings": [["error", "page-limit"]] },
+
+    { "name": "good-appendix-unnumbered",
+      "purpose": "an appendix under \\section*{Appendix}: it still ends the bibliography",
+      "ok": true, "findings": [] },
+
+    { "name": "good-unnumbered-a-section",
+      "purpose": "a body \\section*{A Note on ...} is not the start of the appendices",
+      "ok": true, "findings": [] }
   ]
 }
