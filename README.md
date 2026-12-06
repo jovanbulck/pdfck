@@ -9,8 +9,9 @@ Call for Papers, with one profile per conference in `conferences/`:
 The same code runs for authors and chairs.
 
 - **Browser**: pick the conference (or link to `?conf=dimva27`) and drop your
-  PDF on the page. Runs fully client-side (MuPDF WebAssembly in a Web
-  Worker): the PDF never leaves your machine.
+  PDF on the page, or several PDFs for an overview of the batch. Runs fully
+  client-side (MuPDF WebAssembly in a Web Worker): the PDF never leaves your
+  machine.
 - **CLI** (Node 18+, nothing to install):
 
   ```

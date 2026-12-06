@@ -93,64 +93,273 @@ $("conf").onchange = () => {
   conf = $("conf").value;
   const url = new URL(location.href);
   url.searchParams.set("conf", conf);
-  history.replaceState(null, "", url);
+  history.replaceState(history.state, "", url);
   showConference();
-  if (lastFile) check(lastFile); // re-check against the new rules
+  if (entries.length) load(entries.map((e) => e.file)); // re-check, new rules
 };
 
-// --- checking a file ----------------------------------------------------------
+// --- the PDFs: one shown in detail, or several as a batch ----------------------
+// Each entry holds a dropped file and, once checked, its result. A batch is
+// checked one PDF at a time, each in a fresh engine; opening one in detail
+// re-opens it in the engine (for the page renders) and pauses the batch, which
+// resumes on the way back to the overview.
 
-let result = null;   // latest check result
-let fileName = "";
-let lastFile = null; // the file shown, re-checked when the conference changes
+let entries = [];    // [{file, result, error}]
+let current = null;  // the entry shown in detail
+let loaded = null;   // the entry whose document the engine holds
+let batchRun = 0;    // bumped to stop a running batch loop
+let filter = "all";
+let overviewY = 0;   // where the overview was scrolled to, restored on return
+let result = null;   // the result shown in detail
 let report = "";     // plain-text report for the copy button
 
-$("file").onchange = () => check($("file").files[0]);
+const pdfs = (files) => [...files].filter((f) =>
+  f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+
+$("file").onchange = () => {
+  load(pdfs($("file").files));
+  $("file").value = ""; // so choosing the same files again re-checks them
+};
 $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
 $("drop").ondragleave = () => $("drop").classList.remove("over");
 $("drop").ondrop = (e) => {
   e.preventDefault();
   $("drop").classList.remove("over");
-  check(e.dataTransfer.files[0]);
+  load(pdfs(e.dataTransfer.files));
 };
 
-async function check(file) {
-  if (!file) return;
-  lastFile = file;
-  fileName = file.name;
+function load(files) {
+  if (!files.length) return;
+  entries = files.map((file) => ({ file, result: null, error: null }))
+    .sort((a, b) => a.file.name.localeCompare(b.file.name, undefined,
+                                              { numeric: true }));
+  filter = "all";
+  overviewY = 0;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (entries.length === 1) showDetail(0);
+  else showOverview();
+}
+
+// Check one entry in a fresh engine; the engine then holds its document.
+// `wanted` says whether the caller still wants it once the file is read: a
+// caller that lost out must not take the engine from the one that took over.
+async function analyze(entry, wanted) {
+  const data = await entry.file.arrayBuffer();
+  if (!wanted()) throw new Error("superseded");
+  if (workerUsed) await startWorker(); // fresh engine per document
+  workerUsed = true;
+  loaded = null;
+  const reply = await ask({ type: "check", data, conf });
+  loaded = entry;
+  entry.result = reply.result;
+  entry.error = null;
+  return reply.result;
+}
+
+// --- the batch overview --------------------------------------------------------
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function levelOf(entry) {
+  if (entry.error) return "error";
+  if (!entry.result) return "pending";
+  const levels = entry.result.findings.map((f) => f.level);
+  return levels.includes("error") ? "error"
+    : levels.includes("warning") ? "warning" : "ok";
+}
+
+function showOverview() {
+  current = null;
+  result = null;
+  $("detail").hidden = true;
+  $("batch").hidden = false;
+  $("papers").replaceChildren(...entries.map(row));
+  showFilters();
+  scrollTo(0, overviewY);
+  runBatch();
+}
+
+async function runBatch() {
+  const run = ++batchRun;
+  for (const [i, entry] of entries.entries()) {
+    if (entry.result || entry.error) continue;
+    $("status").textContent =
+      `checking ${i + 1} of ${entries.length}: ${entry.file.name}…`;
+    try {
+      await analyze(entry, () => run === batchRun);
+    } catch (exc) {
+      if (exc.message === "superseded" || run !== batchRun) return;
+      entry.error = exc.message;
+    }
+    if (run !== batchRun) return;
+    entry.row.replaceWith(row(entry));
+    showFilters();
+  }
+  $("status").textContent = `${plural(entries.length, "PDF")} checked ` +
+    `against the ${CONFERENCES[conf].name} rules`;
+}
+
+// One overview row: mark, name, rules tripped, page strip, counts.
+function row(entry) {
+  const level = levelOf(entry);
+  const r = entry.result;
+  const item = document.createElement("li");
+  item.dataset.level = level;
+  item.hidden = !shown(level);
+  const button = document.createElement(r || entry.error ? "button" : "div");
+  button.className = `paper ${level}`;
+  const mark = { ok: "✓", warning: "!", error: "✗", pending: "…" }[level];
+  button.innerHTML = `<span class="mark ${level}" aria-hidden="true">${mark}</span>` +
+    '<span class="name"></span><span class="strip"></span>' +
+    '<span class="rules"></span><span class="count"></span>';
+  button.querySelector(".name").textContent = entry.file.name;
+  const rules = button.querySelector(".rules");
+  const count = button.querySelector(".count");
+  if (entry.error) {
+    rules.innerHTML = '<span class="note"></span>';
+    rules.firstChild.textContent = `could not analyze: ${entry.error}`;
+    count.textContent = "not checked";
+  } else if (!r) {
+    count.textContent = "waiting";
+  } else {
+    const errors = r.findings.filter((f) => f.level === "error").length;
+    const warnings = r.findings.length - errors;
+    count.textContent = r.findings.length
+      ? [errors && plural(errors, "error"), warnings && plural(warnings, "warning")]
+        .filter(Boolean).join(", ")
+      : "no issues";
+    // each rule once, at its worst level, errors first
+    const worst = new Map();
+    for (const f of r.findings) {
+      if (worst.get(f.rule) !== "error") worst.set(f.rule, f.level);
+    }
+    for (const [rule, lvl] of [...worst].sort((a, b) =>
+      (a[1] === "error" ? 0 : 1) - (b[1] === "error" ? 0 : 1))) {
+      const tag = document.createElement("span");
+      tag.className = lvl;
+      tag.textContent = rule;
+      rules.appendChild(tag);
+    }
+    const strip = button.querySelector(".strip");
+    strip.title = `${plural(r.stats.pages || 0, "page")}`;
+    for (let p = 1; p <= (r.stats.pages || 0); p++) {
+      const cell = document.createElement("i");
+      const lvl = pageLevel(r, p);
+      if (lvl !== "ok") cell.className = lvl;
+      strip.appendChild(cell);
+      if (p === r.stats.body_pages_limit && p < r.stats.pages) {
+        strip.appendChild(document.createElement("b"));
+      }
+    }
+  }
+  if (r || entry.error) {
+    button.onclick = () => {
+      overviewY = scrollY;
+      history.pushState({ paper: entries.indexOf(entry) }, "");
+      showDetail(entries.indexOf(entry));
+    };
+  }
+  item.appendChild(button);
+  entry.row = item;
+  return item;
+}
+
+const FILTERS = [["all", "All"], ["error", "Errors"], ["warning", "Warnings"],
+                 ["ok", "Passed"]];
+const shown = (level) => filter === "all" || level === filter;
+
+function showFilters() {
+  const n = (key) => entries.filter((e) => key === "all" || levelOf(e) === key).length;
+  $("filters").replaceChildren(...FILTERS.map(([key, label]) => {
+    const button = document.createElement("button");
+    button.setAttribute("aria-pressed", String(filter === key));
+    button.innerHTML = `${label} <span class="n">${n(key)}</span>`;
+    button.onclick = () => {
+      filter = key;
+      for (const e of entries) e.row.hidden = !shown(levelOf(e));
+      showFilters();
+    };
+    return button;
+  }));
+}
+
+$("copy-all").onclick = () => {
+  const lines = entries.map((e) => {
+    const level = levelOf(e);
+    const tag = { ok: "PASS", warning: "WARN", error: "FAIL", pending: "...." }[level];
+    const rules = e.error ? `could not analyze: ${e.error}`
+      : e.result ? [...new Set(e.result.findings.map((f) => f.rule))].join(", ")
+      : "not checked yet";
+    return `${tag}  ${e.file.name}${rules ? `  (${rules})` : ""}`;
+  });
+  copy($("copy-all"), [`${CONFERENCES[conf].name} format checker v${VERSION}: ` +
+    `${plural(entries.length, "PDF")}`, ...lines].join("\n"));
+};
+
+// --- the detail view of one PDF -----------------------------------------------
+
+async function showDetail(i) {
+  batchRun++;          // pause the batch while one paper is open
+  const entry = entries[i];
+  current = entry;
+  $("batch").hidden = true;
+  $("detail").hidden = false;
+  $("detail-nav").hidden = entries.length < 2;
+  $("pos").textContent = `${i + 1} of ${entries.length}`;
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === entries.length - 1;
   for (const id of ["findings", "pages"]) $(id).innerHTML = "";
   $("pages").classList.remove("hideok");
   $("hideok").checked = false;
   $("verdict").style.display = "none";
   $("toolbar").style.display = "none";
   $("hint").hidden = true;
-  $("status").textContent = `analyzing ${file.name}…`;
+  scrollTo(0, 0);
+  $("status").textContent = `analyzing ${entry.file.name}…`;
   try {
-    const data = await file.arrayBuffer();
-    if (workerUsed) await startWorker(); // fresh engine per document
-    workerUsed = true;
-    const reply = await ask({ type: "check", data, conf });
-    result = reply.result;
+    // the engine must hold this document to render its pages
+    const r = loaded === entry ? entry.result
+      : await analyze(entry, () => current === entry);
+    if (current !== entry) return;
+    result = r;
     $("status").textContent = "";
-    show(result);
+    show(r, entry.file.name);
   } catch (exc) {
-    if (exc.message === "superseded") return; // a newer file took over
+    if (exc.message === "superseded" || current !== entry) return;
+    entry.error = exc.message;
     $("status").textContent = `could not analyze this PDF: ${exc.message}`;
   }
 }
 
+$("back").onclick = () => {
+  if (history.state?.paper !== undefined) history.back();
+  else showOverview();
+};
+const step = (d) => {
+  const i = entries.indexOf(current) + d;
+  history.replaceState({ paper: i }, "");
+  showDetail(i);
+};
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+addEventListener("popstate", (e) => {
+  if (entries.length < 2) return;
+  if (e.state?.paper !== undefined) showDetail(e.state.paper);
+  else showOverview();
+});
+
 // --- presenting the result ----------------------------------------------------
 
-// Worst finding level on page p: "error" > "warning" > "ok".
-function pageLevel(p) {
-  const levels = result.findings
+// Worst finding level on page p of result r: "error" > "warning" > "ok".
+function pageLevel(r, p) {
+  const levels = r.findings
     .filter((f) => f.page === p || (f.pages || []).includes(p))
     .map((f) => f.level);
   return levels.includes("error") ? "error"
     : levels.includes("warning") ? "warning" : "ok";
 }
 
-function show(r) {
+function show(r, fileName) {
   const errors = r.findings.filter((f) => f.level === "error").length;
   const warnings = r.findings.length - errors;
   const endMatter = (r.stats.landmarks || []).length
@@ -164,11 +373,11 @@ function show(r) {
   $("verdict").style.display = "flex";
   $("verdict").className = level;
   $("vbadge").textContent = { fail: "✗", warn: "!", pass: "✓" }[level];
-  $("vtitle").textContent = errors
+  $("vtitle").textContent = (entries.length > 1 ? `${fileName}: ` : "") + (errors
     ? `${errors} error(s) found, please investigate below`
     : warnings
       ? `${warnings} warning(s) found, please check them below`
-      : "No formatting issues found";
+      : "No formatting issues found");
   $("stats").textContent = stats;
   $("hint").hidden = r.findings.length === 0;
 
@@ -232,7 +441,7 @@ async function renderAllPages() {
   const marks = { ok: "✓", warning: "!", error: "✗" };
   const r = result; // a newer check supersedes this loop
   for (let p = 1; p <= r.stats.pages; p++) {
-    const level = pageLevel(p);
+    const level = pageLevel(r, p);
     const figure = document.createElement("figure");
     figure.className = level === "ok" ? "ok" : "";
     let canvas;
@@ -299,15 +508,20 @@ addEventListener("keydown", (e) => {
 
 // --- toolbar ------------------------------------------------------------------
 
-$("copy").onclick = async () => {
-  await navigator.clipboard.writeText(report);
-  $("copy").classList.add("done");
-  $("copy-label").textContent = "Copied";
+// Copy text and confirm on the button that did it.
+async function copy(button, text) {
+  await navigator.clipboard.writeText(text);
+  const label = button.querySelector("span");
+  const was = label.textContent;
+  button.classList.add("done");
+  label.textContent = "Copied";
   setTimeout(() => {
-    $("copy").classList.remove("done");
-    $("copy-label").textContent = "Copy report";
+    button.classList.remove("done");
+    label.textContent = was;
   }, 1500);
-};
+}
+
+$("copy").onclick = () => copy($("copy"), report);
 
 $("hideok").onchange = () =>
   $("pages").classList.toggle("hideok", $("hideok").checked);

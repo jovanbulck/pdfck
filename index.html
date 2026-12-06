@@ -26,15 +26,39 @@
 <label id="drop" for="file">
   <span class="minipage" aria-hidden="true"></span>
   <span>
-    <strong>Drop your submission PDF here, or click to browse.</strong>
-    <span class="sub">Checked locally in your browser against the conference's rules;
-      the dashed block is the <span class="block-name"></span> text area.
-      Nothing is uploaded.</span>
+    <strong>Drop your PDF here, or several PDFs for batch mode.</strong>
+    <span class="sub">Or click to browse. Checked locally in your browser
+      against the conference's rules; the dashed block is the
+      <span class="block-name"></span> text area. Nothing is uploaded.</span>
   </span>
-  <input type="file" id="file" accept="application/pdf">
+  <input type="file" id="file" accept="application/pdf" multiple>
 </label>
 
 <div id="status">starting…</div>
+
+<section id="batch" hidden>
+  <div class="batch-head">
+    <div id="filters" role="group" aria-label="show papers"></div>
+    <button id="copy-all">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      <span>Copy summary</span></button>
+  </div>
+  <ol id="papers"></ol>
+  <p class="batch-key">Each strip shows a paper's pages, colored by their worst
+    finding; the tick marks the end of the page limit for the main body.</p>
+</section>
+
+<section id="detail">
+<nav id="detail-nav" hidden>
+  <button id="back">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    All PDFs</button>
+  <span id="pos"></span>
+  <span class="step">
+    <button id="prev" aria-label="previous PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button id="next" aria-label="next PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </span>
+</nav>
 
 <div id="verdict">
   <span class="vbadge" id="vbadge" aria-hidden="true"></span>
@@ -60,6 +84,7 @@
     <b class="r">red</b> reported problem · click a page to zoom</span>
 </div>
 <div id="pages"></div>
+</section>
 <div id="zoom" title="click to close"></div>
 
 <footer>Checker runs MuPDF (WASM) in a sandboxed Web Worker, entirely on this
