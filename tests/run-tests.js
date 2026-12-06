@@ -7,7 +7,7 @@
 // for how to add a case.
 
 import { readFileSync } from "node:fs";
-import { checkPdf } from "../checker.js";
+import { RULES, checkPdf } from "../checker.js";
 
 const here = (p) => new URL(p, import.meta.url);
 const { cases } = JSON.parse(readFileSync(here("expected.json"), "utf8"));
@@ -18,7 +18,10 @@ const got = (result) => result.findings.map((f) => key([f.level, f.rule]));
 
 let failed = 0;
 for (const spec of cases) {
-  const result = checkPdf(readFileSync(here(`pdfs/${spec.name}.pdf`)));
+  // the cases are short papers: the short-body warning is off unless a case
+  // sets it through "rules", which override the checker's
+  const rules = { ...RULES, minBodyPages: 0, ...spec.rules };
+  const result = checkPdf(readFileSync(here(`pdfs/${spec.name}.pdf`)), rules);
   const problems = [];
 
   if (result.ok !== spec.ok) {

@@ -42,6 +42,7 @@ export const RULES = Object.freeze({
                             // either. More than this is an error.
 
   bodyPages: 13,            // main body before References
+  minBodyPages: 7,          // a shorter body warns (an incomplete paper?)
 
   fontPt: 10,               // body text nominal size
   fontRendered: 9.96,       // what LaTeX renders for 10 pt Times
@@ -324,6 +325,14 @@ const MESSAGES = {
     text: ({ text, page }) =>
       "no References heading found; the main body was taken to end at " +
       `"${text.slice(0, 30)}" on page ${page} -- is the bibliography missing?`,
+  },
+
+  "page-limit-short": {
+    rule: "page-limit",
+    level: "warning",
+    text: ({ n, r }) =>
+      `the main body has only ${n} page(s) of the ${r.bodyPages} allowed; ` +
+      "is this the complete submission?",
   },
 
   "page-limit-exceeded": {
@@ -1111,6 +1120,8 @@ function checkPageLimit(doc, r) {
     findings.push(report("page-limit-no-refs", { text: end.text, page: end.page },
                          { page: end.page, bbox: asList(end) }));
   }
+  const n = bodyPrecedes(doc, end, true) ? end.page : end.page - 1;
+  if (n < r.minBodyPages) findings.push(report("page-limit-short", { n, r }));
   const spilled = end.page > r.bodyPages + 1
     || (end.page === r.bodyPages + 1 && bodyPrecedes(doc, end));
   if (spilled) {
@@ -1122,13 +1133,13 @@ function checkPageLimit(doc, r) {
 }
 
 // Body text before `end` on its page, in reading order. Only body-size prose
-// counts: a figure or table carried over from the previous page is not the
-// body running on.
-function bodyPrecedes(doc, end) {
+// counts (unless anySize): a figure or table carried over from the previous
+// page is not the body running on.
+function bodyPrecedes(doc, end, anySize = false) {
   const p = doc.pages[end.page - 1];
   const column = (l) => (l.x0 > p.width / 2 ? 1 : 0);
   return p.lines.some((l) => solid(l)
-    && Math.abs(l.size - doc.bodySize) <= BODY_TOL
+    && (anySize || Math.abs(l.size - doc.bodySize) <= BODY_TOL)
     && (column(l) < column(end)
         || (column(l) === column(end) && l.y1 <= end.y0)));
 }
