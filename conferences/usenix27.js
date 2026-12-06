@@ -3,8 +3,7 @@
 const IN = 72.0; // PDF points per inch
 
 export default Object.freeze({
-  pageW: 8.5 * IN,          // U.S. letter
-  pageH: 11 * IN,
+  papers: [["U.S. letter", 8.5 * IN, 11 * IN]],
   pageTol: 2.0,             // +/- tolerance allowed for PDF toolchains
 
   blockW: 7 * IN,           // the text block where the template puts it:
@@ -25,6 +24,8 @@ export default Object.freeze({
 
   bodyPages: 13,            // main body before References
 
+  fontRe: /times|nimbus|termes|stix|ptmr|txr/i,  // body font must be Times
+  fontName: "Times Roman",
   fontPt: 10,               // body text nominal size
   fontRendered: 9.96,       // what LaTeX renders for 10 pt Times
   fontErr: 9.8,             // a 10 pt body measures ~9.96-10.1; the next
@@ -41,6 +42,12 @@ export default Object.freeze({
   headingPt: [12, 12, 10],  // \section, \subsection, \subsubsection: the
                             // template's \large, \large and \normalsize
   sizeTol: 0.35,            // measurement noise around a nominal size
+
+  titlePt: [13, 17],        // the \Large title is ~14.3 pt
+  // the unfilled template author block ("Your N. Here", "Your Institution",
+  // "Second Name", "Second Institution"): an unfilled template, not a
+  // deanonymization risk, so it must not trip the anonymity check
+  placeholderRe: /\byour (n\b|institution)|\bsecond (name|institution)|\bname institution\b/i,
 
   headingGap: 10.5,         // min whitespace above a heading; template
                             // >= ~12.6, titlesec abuse ~6-8

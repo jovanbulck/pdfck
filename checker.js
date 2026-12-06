@@ -48,11 +48,9 @@ const COLUMN_EDGE_TOL = 2.0; // how close a line must sit to a column edge to
                              // count as that column's text (see columnEdges)
 const GUTTER_SHARE = 0.5;    // a page with more than this share of its lines
                              // reaching across the gutter is set in one column
-const TITLE_MIN = 13, TITLE_MAX = 17; // the \Large title is ~14.3 pt
 const MERGE_GAP = 16;        // fragments this close share a visual row (the
                              // template's column gutter is ~21 pt)
 
-const TIMES_RE = /times|nimbus|termes|stix|ptmr|txr/i;
 const BOLD_RE = /bold|medi|heavy|black/i; // Nimbus bold = "-Medi"
 // the CFP mandates these appendix titles verbatim ("this appendix must have
 // exactly this title"), optionally numbered or lettered by \appendix
@@ -76,10 +74,6 @@ const HEADING_NUM_RE = /^\d{1,2}(\.\d{1,2})*(?=\s)/;
 const CAPTION_RE = /^(figure|table|listing|algorithm)\s*\d{1,2}\s*[.:]/i;
 const ABSTRACT_RE = /^Abstract\b/;
 const ANON_RE = /anonym|blind|redact|omitt|under (review|submission)|(paper|submission)\s*(#|no\b|number|id)/i;
-// the unfilled USENIX template author block ("Your N. Here", "Your
-// Institution", "Second Name", "Second Institution"): an unfilled template,
-// not a deanonymization risk, so it must not trip the anonymity check
-const PLACEHOLDER_RE = /\byour (n\b|institution)|\bsecond (name|institution)|\bname institution\b/i;
 const AFFIL_RE = /universit|institut|college|laborator|department|school|academ|polytech|\.edu\b|\.ac\.|@/i;
 
 // --- author-facing messages and levels -------------------------------------
@@ -95,7 +89,8 @@ const MESSAGES = {
     level: "error",
     text: ({ n, w, h, r }) =>
       `${n} page(s) are ${(w / IN).toFixed(2)}" x ${(h / IN).toFixed(2)}", ` +
-      `not U.S. letter (${num(r.pageW / IN)}" x ${num(r.pageH / IN)}")`,
+      "not " + r.papers.map(([name, pw, ph]) =>
+        `${name} (${num(pw / IN)}" x ${num(ph / IN)}")`).join(" or "),
   },
 
   // a few isolated overflows (a wide table, a long code line or URL, a figure
@@ -146,9 +141,9 @@ const MESSAGES = {
   "font-family": {
     rule: "font-family",
     level: "error",
-    text: ({ font }) =>
-      `dominant font '${font}' is not a recognized Times variant; the ` +
-      "template sets body text in Times Roman",
+    text: ({ font, r }) =>
+      `dominant font '${font}' is not a recognized ${r.fontName} variant; ` +
+      `the template sets body text in ${r.fontName}`,
   },
 
   // one per size-fixed role (see sizeRoles): text set smaller than the
@@ -679,10 +674,11 @@ export function finding(level, rule, message,
            boxes }; // multi-page highlights: [[page, [x0, y0, x1, y1]], ...]
 }
 
-// Pages must be U.S. letter.
+// Pages must have one of the allowed paper sizes.
 function checkPageSize(doc, r) {
-  const bad = doc.pages.filter((p) => Math.abs(p.width - r.pageW) > r.pageTol
-                                   || Math.abs(p.height - r.pageH) > r.pageTol);
+  const fits = (p) => r.papers.some(([, w, h]) =>
+    Math.abs(p.width - w) <= r.pageTol && Math.abs(p.height - h) <= r.pageTol);
+  const bad = doc.pages.filter((p) => !fits(p));
   if (!bad.length) return [];
   return [report("page-size",
     { n: bad.length, w: bad[0].width, h: bad[0].height, r },
@@ -743,14 +739,14 @@ function checkTextBlock(doc, r) {
   return findings;
 }
 
-// Body text must be 10 pt Times (dominant size and font family).
+// Body text must be 10 pt, in the template's font family if it fixes one.
 function checkFont(doc, r) {
   const findings = [];
   if (doc.bodySize < r.fontWarn) {
     findings.push(report("font-size", { size: doc.bodySize, r }));
   }
-  if (!TIMES_RE.test(doc.bodyFont)) {
-    findings.push(report("font-family", { font: doc.bodyFont }));
+  if (r.fontRe && !r.fontRe.test(doc.bodyFont)) {
+    findings.push(report("font-family", { font: doc.bodyFont, r }));
   }
   return findings;
 }
@@ -846,7 +842,7 @@ function checkLeading(doc, r) {
 // Most lines must lie entirely in one half of the page (heuristic).
 function checkTwoColumn(doc, r) {
   const body = doc.pages.slice(0, r.bodyPages).flatMap((p) => p.lines);
-  const mid = r.pageW / 2;
+  const mid = doc.pages[0].width / 2;
   const split = body.filter((l) => l.x1 < mid || l.x0 > mid).length;
   if (body.length && split / body.length < COLUMN_SHARE) {
     return [report("two-column")];
@@ -989,7 +985,8 @@ function checkHeadingSpace(doc, r) {
 //   anonymity    -- IF the author block names people, it should look blinded.
 function checkFrontMatter(doc, r) {
   const p1 = doc.pages[0];
-  const title = p1.lines.filter((l) => l.size >= TITLE_MIN && l.size <= TITLE_MAX
+  const [tmin, tmax] = r.titlePt;
+  const title = p1.lines.filter((l) => l.size >= tmin && l.size <= tmax
                                     && l.y0 < p1.height / 2);
   if (!title.length) return [];
   const findings = [];
@@ -1014,7 +1011,7 @@ function checkFrontMatter(doc, r) {
     ? p1.lines.filter((l) => solid(l) && l.y0 > titleBottom
                           && l.y1 < abstract.y0)
     : [];
-  const blinded = (l) => ANON_RE.test(l.text) || PLACEHOLDER_RE.test(l.text);
+  const blinded = (l) => ANON_RE.test(l.text) || r.placeholderRe.test(l.text);
   if (block.length && !block.some(blinded)) {
     const affil = block.find((l) => AFFIL_RE.test(l.text));
     const shown = affil || block[0];
@@ -1071,7 +1068,7 @@ function checkRequiredSections(doc, r) {
 // placeholder) names nobody, so it is fine.
 function checkMetadata(doc, r) {
   const author = (doc.author || "").trim();
-  if (!author || ANON_RE.test(author) || PLACEHOLDER_RE.test(author)) return [];
+  if (!author || ANON_RE.test(author) || r.placeholderRe.test(author)) return [];
   return [report("metadata", { author })];
 }
 
