@@ -1,0 +1,40 @@
+% =============================================================================
+% warn-no-refs -- no bibliography at all.
+%
+% The mandatory appendices still end the body, but a paper without
+% references is likely incomplete: the checker warns.
+%
+% Expected checker outcome: PASS with warning [page-limit].
+% =============================================================================
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix}
+\usepackage{lipsum}
+
+\date{}
+\title{\Large \bf A Submission Without a Bibliography}
+\author{{\rm Alice Anonymous}\\One University \and {\rm Bob Blinded}\\Two Institute}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-5]
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-4]
+
+\section{Design}
+\lipsum[5-7]
+
+\section{Evaluation}
+\lipsum[8-9]
+
+\appendix
+\section*{Ethical Considerations}
+This synthetic test paper raises no ethical concerns.
+
+\section*{Open Science}
+All artifacts of this test live in the checker repository.
+
+\end{document}

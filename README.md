@@ -35,7 +35,7 @@ The same code runs for authors and chairs.
 | `title-space`   | no whitespace removal | whitespace below the page-1 title ≥ 20 pt (template ~30 pt)                        | ❌ error (⚠️ < 24)                |
 | `front-matter`  | front matter not squeezed | page-1 body (abstract) starts ≥ 2.8" down (template reserves ~3.5"); above that, the fixed title area was reclaimed (an empty author block is fine) | ❌ error                          |
 | `anonymity`     | anonymous submission  | author block has an "Anonymous…"-style marker; names, affiliations, e-mail flagged | ❌ error                          |
-| `page-limit`    | body ≤ 13 pages       | body ends where the first appendix / References heading begins; must fit 13 pages (a heading at the top of page 14 = exactly 13 pages is fine; appendices don't count) | ❌ error (⚠️ if no such heading) |
+| `page-limit`    | body ≤ 13 pages       | body ends where the first appendix / References heading begins; must fit 13 pages (a heading at the top of page 14 = exactly 13 pages is fine; appendices don't count); no References heading warns | ❌ error (⚠️ if no such heading, or no References) |
 | `open-science`  | required appendix     | "Open Science" heading present                                                     | ❌ error                          |
 | `ethics`        | encouraged appendix   | an "Ethics…"-style heading present                                                 | ⚠️ warning                        |
 | `metadata`      | anonymous submission  | no author name in PDF metadata (a blinded field, e.g. "Anonymous", is fine)        | ❌ error                          |

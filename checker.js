@@ -318,6 +318,14 @@ const MESSAGES = {
       `${r.bodyPages}-page main-body limit could not be verified`,
   },
 
+  "page-limit-no-refs": {
+    rule: "page-limit",
+    level: "warning",
+    text: ({ text, page }) =>
+      "no References heading found; the main body was taken to end at " +
+      `"${text.slice(0, 30)}" on page ${page} -- is the bibliography missing?`,
+  },
+
   "page-limit-exceeded": {
     rule: "page-limit",
     level: "error",
@@ -1098,12 +1106,19 @@ function checkFrontMatter(doc, r) {
 function checkPageLimit(doc, r) {
   const end = doc.bodyEnd;
   if (!end) return [report("page-limit-unknown", { r })];
+  const findings = [];
+  if (!doc.endMatter.some((l) => REFS_RE.test(l.text))) {
+    findings.push(report("page-limit-no-refs", { text: end.text, page: end.page },
+                         { page: end.page, bbox: asList(end) }));
+  }
   const spilled = end.page > r.bodyPages + 1
     || (end.page === r.bodyPages + 1 && bodyPrecedes(doc, end));
-  return spilled
-    ? [report("page-limit-exceeded", { text: end.text, page: end.page, r },
-              { page: end.page, bbox: asList(end) })]
-    : [];
+  if (spilled) {
+    findings.push(report("page-limit-exceeded",
+                         { text: end.text, page: end.page, r },
+                         { page: end.page, bbox: asList(end) }));
+  }
+  return findings;
 }
 
 // Body text before `end` on its page, in reading order. Only body-size prose
