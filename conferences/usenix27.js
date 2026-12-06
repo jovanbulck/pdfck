@@ -15,6 +15,8 @@ export default Object.freeze({
                             // descender 2.2 pt)
   graphicsTol: 0.25 * IN,   // graphics may bleed a bit further
 
+  columns: 2,
+
   columnSep: 0.33 * IN,     // the template's gutter between the two columns
   columnSepTol: 2.0,        // (23.76 pt); it measures 23.8 pt on the nose,
                             // so the tolerance is pure measurement slack

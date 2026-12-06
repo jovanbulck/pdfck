@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 // Test runner: checks every PDF in tests/<conf>/pdfs/ against
-// tests/<conf>/expected.json, for each profile in conferences/.
+// tests/<conf>/expected.json, using the profile in conferences/<conf>.js.
 //
 //   node tests/run-tests.js
 //
 // Exit code 0 when every case matches its expectation. See tests/README.md
 // for how to add a case.
 
-import { existsSync, readFileSync } from "node:fs";
-import { checkPdf, CONFERENCES } from "../checker.js";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { checkPdf } from "../checker.js";
 
 const here = (p) => new URL(p, import.meta.url);
+const confs = readdirSync(here(".")).filter((d) =>
+  existsSync(here(`${d}/expected.json`)));
 const cases = [];
-for (const [conf, profile] of Object.entries(CONFERENCES)) {
-  if (!existsSync(here(`${conf}/expected.json`))) continue;
+for (const conf of confs) {
+  const profile = (await import(`../conferences/${conf}.js`)).default;
   const spec = JSON.parse(readFileSync(here(`${conf}/expected.json`), "utf8"));
   cases.push(...spec.cases.map((c) => ({ ...c, conf, profile })));
 }

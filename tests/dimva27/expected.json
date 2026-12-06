@@ -1,0 +1,160 @@
+{
+  "_comment": "Expected checker outcome per test PDF; see tests/usenix27/expected.json for the format.",
+  "cases": [
+    { "name": "good-baseline",
+      "purpose": "compliant paper on the LNCS template (Times, running heads)",
+      "ok": true, "findings": [] },
+
+    { "name": "good-a4",
+      "purpose": "the baseline on A4 paper: the block sits 1 pt lower than on letter",
+      "ok": true, "findings": [] },
+
+    { "name": "good-computer-modern",
+      "purpose": "the template's default Computer Modern: the CFP fixes no font family",
+      "ok": true, "findings": [] },
+
+    { "name": "good-no-runningheads",
+      "purpose": "the baseline without running heads",
+      "ok": true, "findings": [] },
+
+    { "name": "good-author-empty",
+      "purpose": "empty author and institute block: the body starts higher, but nothing was squeezed",
+      "ok": true, "findings": [] },
+
+    { "name": "bad-two-column",
+      "purpose": "the twocolumn class option",
+      "ok": false, "must": [["error", "one-column"]] },
+
+    { "name": "bad-geometry",
+      "purpose": "margins shrunk with the geometry package",
+      "ok": false, "must": [["error", "text-block"]] },
+
+    { "name": "bad-tall-block",
+      "purpose": "\\textheight enlarged by 1.5 cm",
+      "ok": false, "findings": [["error", "text-block"], ["error", "text-block"], ["error", "text-block"], ["error", "text-block"]] },
+
+    { "name": "bad-shifted-block-up",
+      "purpose": "block slid 0.1\" into the top margin",
+      "ok": false, "must": [["error", "text-block"]] },
+
+    { "name": "bad-small-font",
+      "purpose": "body text set in \\small (9/11 pt)",
+      "ok": false, "findings": [["error", "font-size"], ["error", "leading"]] },
+
+    { "name": "bad-linespread",
+      "purpose": "\\linespread{0.94}",
+      "ok": false, "findings": [["error", "leading"]] },
+
+    { "name": "bad-section-spacing",
+      "purpose": "\\section and \\subsection redefined with 4 pt above them",
+      "ok": false, "findings": [["error", "heading-space"]] },
+
+    { "name": "bad-heading-font",
+      "purpose": "\\section headings shrunk to body size",
+      "ok": false, "findings": [["error", "heading-size"]] },
+
+    { "name": "bad-abstract-font",
+      "purpose": "abstract in \\scriptsize instead of \\small",
+      "ok": false, "findings": [["error", "abstract-size"]] },
+
+    { "name": "bad-caption-font",
+      "purpose": "captions in \\scriptsize instead of \\small",
+      "ok": false, "findings": [["error", "caption-size"]] },
+
+    { "name": "bad-author-names",
+      "purpose": "author block names the authors and their university",
+      "ok": false, "findings": [["error", "anonymity"]] },
+
+    { "name": "bad-title-space",
+      "purpose": "whitespace below the title trimmed with negative vspace",
+      "ok": false, "findings": [["error", "title-space"]] },
+
+    { "name": "bad-front-matter",
+      "purpose": "a \\vspace{-60pt} after \\maketitle",
+      "ok": false, "findings": [["error", "front-matter"]] },
+
+    { "name": "good-nested-headings",
+      "purpose": "every heading level stacked back to back, starred sections, an acknowledgment",
+      "ok": true, "findings": [] },
+
+    { "name": "good-theorems",
+      "purpose": "LNCS theorem, definition and proof environments (bold and italic run-in labels)",
+      "ok": true, "findings": [] },
+
+    { "name": "good-bold-enum",
+      "purpose": "a tight enumerate with bold labels is not squeezed headings",
+      "ok": true, "findings": [] },
+
+    { "name": "good-dense-table",
+      "purpose": "a dense body-size table must not be read as squeezed leading",
+      "ok": true, "findings": [] },
+
+    { "name": "good-wide-figure",
+      "purpose": "a \\textwidth figure, side-by-side minipage figures and a full-page figure",
+      "ok": true, "findings": [] },
+
+    { "name": "good-ethics-section",
+      "purpose": "a numbered ethics section in the body does not end the body",
+      "ok": true, "findings": [] },
+
+    { "name": "good-page-numbers",
+      "purpose": "page numbers in the footer are stray marks",
+      "ok": true, "findings": [] },
+
+    { "name": "good-line-numbers",
+      "purpose": "lineno line numbers in the margin are stray marks",
+      "ok": true, "findings": [] },
+
+    { "name": "good-hyperref",
+      "purpose": "hyperref link boxes are annotations, not content",
+      "ok": true, "findings": [] },
+
+    { "name": "good-long-title",
+      "purpose": "a two-line title and long running heads",
+      "ok": true, "findings": [] },
+
+    { "name": "good-palatino",
+      "purpose": "Palatino: the CFP fixes the size, not the family",
+      "ok": true, "findings": [] },
+
+    { "name": "good-metadata-anonymous",
+      "purpose": "PDF author field set to Anonymous",
+      "ok": true, "findings": [] },
+
+    { "name": "warn-wide-table",
+      "purpose": "one table wider than the block: an honest slip",
+      "ok": false, "findings": [["warning", "text-block"]] },
+
+    { "name": "warn-overfull-line",
+      "purpose": "one unbreakable identifier overflows into the margin",
+      "ok": false, "findings": [["warning", "text-block"]] },
+
+    { "name": "warn-graphics-bleed",
+      "purpose": "one figure bleeding past the block",
+      "ok": false, "findings": [["warning", "text-block"]] },
+
+    { "name": "bad-wide-block",
+      "purpose": "\\textwidth enlarged by 1 cm",
+      "ok": false, "must": [["error", "text-block"]] },
+
+    { "name": "bad-shifted-block-left",
+      "purpose": "block slid 0.1\" into the left margin",
+      "ok": false, "must": [["error", "text-block"]] },
+
+    { "name": "bad-shifted-block-down",
+      "purpose": "block slid 0.1\" into the bottom margin",
+      "ok": false, "must": [["error", "text-block"]] },
+
+    { "name": "bad-legal-paper",
+      "purpose": "U.S. legal paper: neither letter nor A4",
+      "ok": false, "findings": [["error", "page-size"]] },
+
+    { "name": "bad-metadata-author",
+      "purpose": "PDF author field names an author",
+      "ok": false, "findings": [["error", "metadata"]] },
+
+    { "name": "bad-savetrees",
+      "purpose": "savetrees (moderate)",
+      "ok": false, "must": [["error", "leading"]] }
+  ]
+}

@@ -1,0 +1,86 @@
+% =============================================================================
+% warn-graphics-bleed -- a figure bleeding past the text block.
+%
+% A figure drawn 1 cm wider than \textwidth sticks out on one page.
+%
+% Expected checker outcome: PASS with warning [text-block].
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+
+\begin{document}
+\title{A Submission With a Bleeding Figure}
+\titlerunning{A Submission With a Bleeding Figure}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution(s)}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-5]
+
+\subsection{Contributions}
+\lipsum[6-7]
+\begin{enumerate}
+\item A first contribution, stated in one line.
+\item A second contribution, stated in one line.
+\end{enumerate}
+
+\section{Design}
+\lipsum[8-9]
+\begin{figure}
+\centering
+\rule{0.6\textwidth}{3cm}
+\caption{A figure caption that is long enough to wrap onto a second line in
+the small caption font of the template.}
+\end{figure}
+\subsubsection{A run-in subsubsection.}
+\lipsum[10-11]
+\paragraph{A run-in paragraph.}
+\lipsum[12-13]
+
+\section{Bleed}
+\lipsum[68]
+\begin{figure}\centering\makebox[\textwidth]{\rule{\dimexpr\textwidth+1.5cm}{3cm}}
+\caption{A figure wider than the block.}\end{figure}
+\lipsum[69]
+
+\section{Evaluation}
+\lipsum[14-16]
+\begin{table}
+\caption{A table caption above the table.}
+\centering
+\begin{tabular}{lrr}
+\hline
+System & Time (s) & Memory (MB) \\
+\hline
+Baseline & 12.3 & 456 \\
+Ours & 4.5 & 123 \\
+\hline
+\end{tabular}
+\end{table}
+\lipsum[17-20]
+
+\section{Conclusion}
+\lipsum[21-22]
+
+\begin{thebibliography}{8}
+\bibitem{esx} Waldspurger, C.A.: Memory resource management in VMware ESX
+  server. In: OSDI (2002)
+\bibitem{lncs} Author, F., Author, S.: Title of a proceedings paper. In:
+  Editor, F., Editor, S. (eds.) Conference 2016, LNCS, vol.~9999, pp. 1--13.
+  Springer, Heidelberg (2016)
+\end{thebibliography}
+
+\appendix
+\section{Additional Results}
+\lipsum[23-24]
+\end{document}

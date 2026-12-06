@@ -1,0 +1,118 @@
+% =============================================================================
+% good-dense-table -- a dense table in body-size type.
+%
+% Tightly packed rows (\arraystretch 0.6) produce small baseline gaps; the
+% leading check must sample prose, not table rows.
+%
+% Expected checker outcome: PASS with no findings.
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+
+\begin{document}
+\title{A Compliant Paper With a Dense Table}
+\titlerunning{A Compliant Paper With a Dense Table}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution(s)}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-5]
+
+\subsection{Contributions}
+\lipsum[6-7]
+\begin{enumerate}
+\item A first contribution, stated in one line.
+\item A second contribution, stated in one line.
+\end{enumerate}
+
+\section{Design}
+\lipsum[8-9]
+\begin{figure}
+\centering
+\rule{0.6\textwidth}{3cm}
+\caption{A figure caption that is long enough to wrap onto a second line in
+the small caption font of the template.}
+\end{figure}
+\subsubsection{A run-in subsubsection.}
+\lipsum[10-11]
+\paragraph{A run-in paragraph.}
+\lipsum[12-13]
+
+\section{Results}
+\lipsum[57]
+\begin{table}\caption{A dense results table.}\centering
+\renewcommand{\arraystretch}{0.6}
+\begin{tabular}{lrrrr}
+\hline
+Benchmark & Base & Ours & Delta & Runs \\
+\hline
+bench-1 & 11.2 & 10.3 & -1.9 & 10 \\
+bench-2 & 21.2 & 20.3 & -2.9 & 10 \\
+bench-3 & 31.2 & 30.3 & -3.9 & 10 \\
+bench-4 & 41.2 & 40.3 & -4.9 & 10 \\
+bench-5 & 51.2 & 50.3 & -5.9 & 10 \\
+bench-6 & 61.2 & 60.3 & -6.9 & 10 \\
+bench-7 & 71.2 & 70.3 & -7.9 & 10 \\
+bench-8 & 81.2 & 80.3 & -8.9 & 10 \\
+bench-9 & 91.2 & 90.3 & -9.9 & 10 \\
+bench-10 & 101.2 & 100.3 & -10.9 & 10 \\
+bench-11 & 111.2 & 110.3 & -11.9 & 10 \\
+bench-12 & 121.2 & 120.3 & -12.9 & 10 \\
+bench-13 & 131.2 & 130.3 & -13.9 & 10 \\
+bench-14 & 141.2 & 140.3 & -14.9 & 10 \\
+bench-15 & 151.2 & 150.3 & -15.9 & 10 \\
+bench-16 & 161.2 & 160.3 & -16.9 & 10 \\
+bench-17 & 171.2 & 170.3 & -17.9 & 10 \\
+bench-18 & 181.2 & 180.3 & -18.9 & 10 \\
+bench-19 & 191.2 & 190.3 & -19.9 & 10 \\
+bench-20 & 201.2 & 200.3 & -20.9 & 10 \\
+bench-21 & 211.2 & 210.3 & -21.9 & 10 \\
+bench-22 & 221.2 & 220.3 & -22.9 & 10 \\
+bench-23 & 231.2 & 230.3 & -23.9 & 10 \\
+bench-24 & 241.2 & 240.3 & -24.9 & 10 \\
+\hline
+\end{tabular}
+\end{table}
+\lipsum[58-59]
+
+\section{Evaluation}
+\lipsum[14-16]
+\begin{table}
+\caption{A table caption above the table.}
+\centering
+\begin{tabular}{lrr}
+\hline
+System & Time (s) & Memory (MB) \\
+\hline
+Baseline & 12.3 & 456 \\
+Ours & 4.5 & 123 \\
+\hline
+\end{tabular}
+\end{table}
+\lipsum[17-20]
+
+\section{Conclusion}
+\lipsum[21-22]
+
+\begin{thebibliography}{8}
+\bibitem{esx} Waldspurger, C.A.: Memory resource management in VMware ESX
+  server. In: OSDI (2002)
+\bibitem{lncs} Author, F., Author, S.: Title of a proceedings paper. In:
+  Editor, F., Editor, S. (eds.) Conference 2016, LNCS, vol.~9999, pp. 1--13.
+  Springer, Heidelberg (2016)
+\end{thebibliography}
+
+\appendix
+\section{Additional Results}
+\lipsum[23-24]
+\end{document}

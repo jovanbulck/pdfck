@@ -1,7 +1,11 @@
-# USENIX Security '27 PDF format compliance checker
+# PDF format compliance checker
 
-Checks a submission PDF against the formatting requirements in the
-[USENIX Security '27 Call for Papers](https://www.usenix.org/conference/usenixsecurity27/call-for-papers).
+Checks a submission PDF against the formatting requirements in a conference's
+Call for Papers, with one profile per conference in `conferences/`:
+
+- `usenix27` (default): [USENIX Security '27](https://www.usenix.org/conference/usenixsecurity27/call-for-papers)
+- `dimva27`: [DIMVA '27](https://www.dimva.org/dimva2027/#cfp) (Springer LNCS template)
+
 The same code runs for authors and chairs.
 
 - **Browser**: drop your PDF on the page. Runs fully client-side (MuPDF
@@ -17,6 +21,20 @@ The same code runs for authors and chairs.
   `python3 -m http.server`.
 
 ## Checks
+
+The table lists the USENIX Security '27 rules; DIMVA '27 differs as follows
+(thresholds in `conferences/dimva27.js`):
+
+- `page-size`: U.S. letter or A4; `text-block`: the LNCS 12.2 × 19.3 cm block,
+  with the running heads above it allowed; `font-family`: not checked.
+- `abstract-size` / `caption-size`: 9 pt; `heading-size`: 12 / 10 / 10 pt;
+  `paragraph-size`: not checked (LNCS labels are italic).
+- `one-column` instead of `two-column` and `column-sep`: the layout must not
+  look two-column.
+- `page-limit`: body ≤ 18 pages, then the bibliography ≤ 5 and the appendices
+  (lettered sections) ≤ 2 pages, in either order.
+- No required sections; front-matter and heading-space thresholds re-measured
+  on the LNCS template.
 
 | rule            | requirement (CFP)     | measured                                                                           | level                             |
 |-----------------|-----------------------|------------------------------------------------------------------------------------|-----------------------------------|

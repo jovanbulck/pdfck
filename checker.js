@@ -173,6 +173,13 @@ const MESSAGES = {
       "the layout does not look two-column; the template sets two columns",
   },
 
+  "one-column": {
+    rule: "one-column",
+    level: "error",
+    text: () =>
+      "the layout looks two-column; the template sets a single column",
+  },
+
   // same rule id as two-column: the finding is that the layout is not in two
   // columns, seen per page rather than over the document
   "two-column-pages": {
@@ -527,6 +534,9 @@ function contentBBox(page) {
 export function analyze(doc, rules) {
   const sizes = new Map(), fonts = new Map();
   const pages = [];
+  // a running head: the small line the template sets just above the block
+  const head = (l) => rules.headZone && l.y1 <= rules.blockY0
+    && l.y0 >= rules.blockY0 - rules.headZone && l.size <= rules.headPt;
   for (let i = 0; i < doc.countPages(); i++) {
     const page = doc.loadPage(i);
     const [x0, y0, x1, y1] = page.getBounds();
@@ -535,7 +545,8 @@ export function analyze(doc, rules) {
     for (const [size, count] of text.sizes) tally(sizes, size, count);
     for (const [font, count] of text.fonts) tally(fonts, font, count);
     pages.push({ number: i + 1, width, height,
-                 lines: mergeRows(text.lines, width), gaps: text.gaps,
+                 lines: mergeRows(text.lines, width).filter((l) => !head(l)),
+                 gaps: text.gaps,
                  sizes: text.sizes, fonts: text.fonts,
                  gfx: extractGraphics(page, width, height) });
     page.destroy();
@@ -803,6 +814,7 @@ function* sizeRoles(doc, r) {
 function checkSizes(doc, r) {
   const findings = [];
   for (const [rule, what, want, lines] of sizeRoles(doc, r)) {
+    if (want === null) continue;        // a size the template leaves open
     const sizes = new Map();
     for (const l of lines) tally(sizes, l.size);
     const got = mode(sizes);
@@ -839,13 +851,18 @@ function checkLeading(doc, r) {
   return [];
 }
 
-// Most lines must lie entirely in one half of the page (heuristic).
+// In two columns, most lines lie entirely in one half of the page; in one,
+// most do not (heuristic).
 function checkTwoColumn(doc, r) {
   const body = doc.pages.slice(0, r.bodyPages).flatMap((p) => p.lines);
   const mid = doc.pages[0].width / 2;
   const split = body.filter((l) => l.x1 < mid || l.x0 > mid).length;
-  if (body.length && split / body.length < COLUMN_SHARE) {
+  if (!body.length) return [];
+  if (r.columns === 2 && split / body.length < COLUMN_SHARE) {
     return [report("two-column")];
+  }
+  if (r.columns === 1 && split / body.length >= COLUMN_SHARE) {
+    return [report("one-column")];
   }
   return [];
 }
@@ -885,7 +902,7 @@ function checkPageOne(doc, edges) {
 //                  warn; more than that is the obvious mistake of submitting
 //                  a paper in one column.
 function checkColumnSep(doc, r) {
-  if (checkTwoColumn(doc, r).length) return [];   // reported there instead
+  if (r.columns !== 2 || checkTwoColumn(doc, r).length) return [];
   const edges = columnEdges(doc);
   if (edges.n < MIN_COLUMN_LINES) return [];
   const findings = [];
@@ -946,7 +963,7 @@ function checkHeadingSpace(doc, r) {
   for (const p of doc.pages) {
     const left = p.lines.filter((l) => l.x1 < p.width / 2);
     const right = p.lines.filter((l) => l.x0 > p.width / 2);
-    for (const col of [left, right]) {
+    for (const col of r.columns === 2 ? [left, right] : [[...p.lines]]) {
       col.sort((a, b) => a.y0 - b.y0); // top to bottom
       for (let i = 1; i < col.length; i++) {
         const above = col[i - 1], line = col[i];
