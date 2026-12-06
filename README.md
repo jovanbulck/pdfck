@@ -47,7 +47,8 @@ marks: excluded from the text block, covered by the graphics check instead.
 
 ```
 .
-├── checker.js       policy (RULES) checks
+├── checker.js       checks
+├── conferences/     per-conference policy (thresholds, page limits)
 ├── cli.js           command-line front end
 ├── index.html       web front end (+ ui.js, style.css, worker.js)
 ├── vendor/mupdf/    pinned unmodified MuPDF.js WASM build (AGPL)
