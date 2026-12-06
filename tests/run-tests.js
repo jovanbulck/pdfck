@@ -27,7 +27,10 @@ const got = (result) => result.findings.map((f) => key([f.level, f.rule]));
 let failed = 0;
 for (const spec of cases) {
   const pdf = readFileSync(here(`${spec.conf}/pdfs/${spec.name}.pdf`));
-  const result = checkPdf(pdf, spec.profile);
+  // the cases are short papers: the short-body warning is off unless a case
+  // sets it through "rules", which override the profile
+  const rules = { ...spec.profile, minBodyPages: 0, ...spec.rules };
+  const result = checkPdf(pdf, rules);
   const problems = [];
 
   if (result.ok !== spec.ok) {

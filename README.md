@@ -34,8 +34,9 @@ The table lists the USENIX Security '27 rules; DIMVA '27 differs as follows
 - `one-column` instead of `two-column` and `column-sep`: the layout must not
   look two-column, and no page may set text in two columns (multicol).
 - `page-limit`: body ≤ 18 pages, then the bibliography ≤ 5 and the appendices
-  (lettered sections) ≤ 2 pages, in either order; `refs-size`: the
-  bibliography stays 9 pt, and `leading` covers the appendices too.
+  (lettered sections) ≤ 2 pages, in either order, and a body under 9 pages
+  warns; `refs-size`: the bibliography stays 9 pt, and `leading` covers the
+  appendices too.
 - No required sections; front-matter and heading-space thresholds re-measured
   on the LNCS template.
 
@@ -56,7 +57,7 @@ The table lists the USENIX Security '27 rules; DIMVA '27 differs as follows
 | `title-space`   | no whitespace removal | whitespace below the page-1 title ≥ 20 pt (template ~30 pt)                        | ❌ error (⚠️ < 24)                |
 | `front-matter`  | front matter not squeezed | page-1 body (abstract) starts ≥ 2.8" down (template reserves ~3.5"); above that, the fixed title area was reclaimed (an empty author block is fine) | ❌ error                          |
 | `anonymity`     | anonymous submission  | author block has an "Anonymous…"-style marker; names, affiliations, e-mail flagged | ❌ error                          |
-| `page-limit`    | body ≤ 13 pages       | body ends where the first appendix / References heading begins; must fit 13 pages (a heading at the top of page 14 = exactly 13 pages is fine; appendices don't count); no References heading warns | ❌ error (⚠️ if no such heading, or no References) |
+| `page-limit`    | body ≤ 13 pages       | body ends where the first appendix / References heading begins; must fit 13 pages (a heading at the top of page 14 = exactly 13 pages is fine; appendices don't count); a body under 7 pages, or no References heading, warns | ❌ error (⚠️ if no such heading, no References, or a short body) |
 | `open-science`  | required appendix     | "Open Science" heading present                                                     | ❌ error                          |
 | `ethics`        | encouraged appendix   | an "Ethics…"-style heading present                                                 | ⚠️ warning                        |
 | `metadata`      | anonymous submission  | no author name in PDF metadata (a blinded field, e.g. "Anonymous", is fine)        | ❌ error                          |

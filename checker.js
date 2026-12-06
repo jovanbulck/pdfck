@@ -278,6 +278,14 @@ const MESSAGES = {
       `"${text.slice(0, 30)}" on page ${page} -- is the bibliography missing?`,
   },
 
+  "page-limit-short": {
+    rule: "page-limit",
+    level: "warning",
+    text: ({ n, r }) =>
+      `the main body has only ${n} page(s) of the ${r.bodyPages} allowed; ` +
+      "is this the complete submission?",
+  },
+
   "page-limit-exceeded": {
     rule: "page-limit",
     level: "error",
@@ -1146,6 +1154,8 @@ function checkPageLimit(doc, r) {
     findings.push(report("page-limit-no-refs", { text: end.text, page: end.page },
                          { page: end.page, bbox: asList(end) }));
   }
+  const n = bodyPrecedes(doc, end, true) ? end.page : end.page - 1;
+  if (n < r.minBodyPages) findings.push(report("page-limit-short", { n, r }));
   const spilled = end.page > r.bodyPages + 1
     || (end.page === r.bodyPages + 1 && bodyPrecedes(doc, end));
   if (spilled) {

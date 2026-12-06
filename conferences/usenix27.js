@@ -29,6 +29,7 @@ export default Object.freeze({
                             // either. More than this is an error.
 
   bodyPages: 13,            // main body before References
+  minBodyPages: 7,          // a shorter body warns (an incomplete paper?)
 
   fontRe: /times|nimbus|termes|stix|ptmr|txr/i,  // body font must be Times
   fontName: "Times Roman",

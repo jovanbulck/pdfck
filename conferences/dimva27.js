@@ -26,6 +26,7 @@ export default Object.freeze({
   columns: 1,
 
   bodyPages: 18,            // main body before the bibliography
+  minBodyPages: 9,          // a shorter body warns (an incomplete paper?)
   refsPages: 5,             // then the bibliography and the appendices, in
   appendixPages: 2,         // either order (25 pages in all)
   appendixRe: /^([A-Z](\.\d{1,2})*\s+[A-Z]|Appendix\b)/,  // as \appendix

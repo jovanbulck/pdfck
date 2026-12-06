@@ -23,7 +23,8 @@
 
     { "name": "good-full-length",
       "purpose": "the whole budget: 18 body pages, 5 of bibliography, 2 of appendices (25 in all)",
-      "ok": true, "findings": [] },
+      "ok": true, "findings": [],
+      "rules": { "minBodyPages": 9 } },
 
     { "name": "good-appendix-before-refs",
       "purpose": "appendices before the bibliography: each part keeps its own budget",
@@ -211,6 +212,11 @@
 
     { "name": "warn-no-refs",
       "purpose": "no bibliography: the body ends at the appendices, with a warning",
-      "ok": false, "findings": [["warning", "page-limit"]] }
+      "ok": false, "findings": [["warning", "page-limit"]] },
+
+    { "name": "warn-short-body",
+      "purpose": "a body far below the page budget, with the short-body warning on",
+      "ok": false, "findings": [["warning", "page-limit"]],
+      "rules": { "minBodyPages": 9 } }
   ]
 }
