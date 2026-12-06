@@ -69,8 +69,15 @@ startWorker().then(
 
 // --- the conference: ?conf=<id>, else the first profile ---------------------
 
-let conf = new URLSearchParams(location.search).get("conf");
+const params = new URLSearchParams(location.search);
+let conf = params.get("conf");
 if (!CONFERENCES[conf]) conf = Object.keys(CONFERENCES)[0];
+// the rules for submissions, or (?mode=camera-ready) for final papers
+let camera = params.get("mode") === "camera-ready";
+document.querySelector(`input[name="mode"][value="${
+  camera ? "camera-ready" : "submission"}"]`).checked = true;
+// "DIMVA '27" or "DIMVA '27 camera-ready": the rules a report was checked against
+const rulesName = () => CONFERENCES[conf].name + (camera ? " camera-ready" : "");
 for (const [id, profile] of Object.entries(CONFERENCES)) {
   $("conf").add(new Option(profile.name, id, false, id === conf));
 }
@@ -78,7 +85,7 @@ for (const [id, profile] of Object.entries(CONFERENCES)) {
 // Point the page's texts at the chosen conference.
 function showConference() {
   const profile = CONFERENCES[conf];
-  document.title = `pdfck: ${profile.name} PDF format checker`;
+  document.title = `pdfck: ${rulesName()} PDF format checker`;
   $("cfp").href = profile.cfp;
   for (const el of document.querySelectorAll(".block-name")) {
     el.textContent = profile.blockName;
@@ -89,14 +96,26 @@ function showConference() {
 }
 showConference();
 
-$("conf").onchange = () => {
-  conf = $("conf").value;
+// Re-check what is loaded after the rules changed, and keep them in the URL.
+function rulesChanged() {
   const url = new URL(location.href);
   url.searchParams.set("conf", conf);
+  if (camera) url.searchParams.set("mode", "camera-ready");
+  else url.searchParams.delete("mode");
   history.replaceState(history.state, "", url);
   showConference();
-  if (entries.length) load(entries.map((e) => e.file)); // re-check, new rules
+  if (entries.length) load(entries.map((e) => e.file));
+}
+$("conf").onchange = () => {
+  conf = $("conf").value;
+  rulesChanged();
 };
+for (const input of document.querySelectorAll('input[name="mode"]')) {
+  input.onchange = () => {
+    camera = input.value === "camera-ready";
+    rulesChanged();
+  };
+}
 
 // --- the PDFs: one shown in detail, or several as a batch ----------------------
 // Each entry holds a dropped file and, once checked, its result. A batch is
@@ -149,7 +168,7 @@ async function analyze(entry, wanted) {
   if (workerUsed) await startWorker(); // fresh engine per document
   workerUsed = true;
   loaded = null;
-  const reply = await ask({ type: "check", data, conf });
+  const reply = await ask({ type: "check", data, conf, camera });
   loaded = entry;
   entry.result = reply.result;
   entry.error = null;
@@ -196,7 +215,7 @@ async function runBatch() {
     showFilters();
   }
   $("status").textContent = `${plural(entries.length, "PDF")} checked ` +
-    `against the ${CONFERENCES[conf].name} rules`;
+    `against the ${rulesName()} rules`;
 }
 
 // One overview row: mark, name, rules tripped, page strip, counts.
@@ -292,7 +311,7 @@ $("copy-all").onclick = () => {
       : "not checked yet";
     return `${tag}  ${e.file.name}${rules ? `  (${rules})` : ""}`;
   });
-  copy($("copy-all"), [`${CONFERENCES[conf].name} format checker v${VERSION}: ` +
+  copy($("copy-all"), [`${rulesName()} format checker v${VERSION}: ` +
     `${plural(entries.length, "PDF")}`, ...lines].join("\n"));
 };
 
@@ -382,7 +401,7 @@ function show(r, fileName) {
   $("hint").hidden = r.findings.length === 0;
 
   const messages = r.findings.map((f) => `${f.level.toUpperCase()} [${f.rule}] ${f.message}`);
-  report = [`${CONFERENCES[conf].name} format checker v${r.version}: ${fileName}`,
+  report = [`${rulesName()} format checker v${r.version}: ${fileName}`,
             `${errors ? "ERROR" : warnings ? "WARNING" : "PASS"}: ${stats}`,
             ...messages].join("\n");
 
