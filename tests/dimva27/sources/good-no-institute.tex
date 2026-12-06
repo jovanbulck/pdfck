@@ -1,0 +1,79 @@
+% =============================================================================
+% good-no-institute -- an empty author block and no \institute.
+%
+% The class then prints "No Institute Given": it names nobody.
+%
+% Expected checker outcome: PASS with no findings.
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+
+\begin{document}
+\title{A Submission Without an Institute}
+\titlerunning{A Submission Without an Institute}
+\author{}
+\authorrunning{Anonymous}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-5]
+
+\subsection{Contributions}
+\lipsum[6-7]
+\begin{enumerate}
+\item A first contribution, stated in one line.
+\item A second contribution, stated in one line.
+\end{enumerate}
+
+\section{Design}
+\lipsum[8-9]
+\begin{figure}
+\centering
+\rule{0.6\textwidth}{3cm}
+\caption{A figure caption that is long enough to wrap onto a second line in
+the small caption font of the template.}
+\end{figure}
+\subsubsection{A run-in subsubsection.}
+\lipsum[10-11]
+\paragraph{A run-in paragraph.}
+\lipsum[12-13]
+
+\section{Evaluation}
+\lipsum[14-16]
+\begin{table}
+\caption{A table caption above the table.}
+\centering
+\begin{tabular}{lrr}
+\hline
+System & Time (s) & Memory (MB) \\
+\hline
+Baseline & 12.3 & 456 \\
+Ours & 4.5 & 123 \\
+\hline
+\end{tabular}
+\end{table}
+\lipsum[17-20]
+
+\section{Conclusion}
+\lipsum[21-22]
+
+\begin{thebibliography}{8}
+\bibitem{esx} Waldspurger, C.A.: Memory resource management in VMware ESX
+  server. In: OSDI (2002)
+\bibitem{lncs} Author, F., Author, S.: Title of a proceedings paper. In:
+  Editor, F., Editor, S. (eds.) Conference 2016, LNCS, vol.~9999, pp. 1--13.
+  Springer, Heidelberg (2016)
+\end{thebibliography}
+
+\appendix
+\section{Additional Results}
+\lipsum[23-24]
+\end{document}

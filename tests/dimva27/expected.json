@@ -233,6 +233,14 @@
     { "name": "warn-short-body",
       "purpose": "a body far below the page budget, with the short-body warning on",
       "ok": false, "findings": [["warning", "page-limit"]],
-      "rules": { "minBodyPages": 9 } }
+      "rules": { "minBodyPages": 9 } },
+
+    { "name": "good-no-institute",
+      "purpose": "no \\institute: the class's 'No Institute Given' names nobody",
+      "ok": true, "findings": [] },
+
+    { "name": "good-no-author-institute",
+      "purpose": "neither \\author nor \\institute: the class's defaults name nobody",
+      "ok": true, "findings": [] }
   ]
 }

@@ -53,8 +53,9 @@ export default Object.freeze({
 
   titlePt: [13, 17],        // the \Large title is ~14.3 pt
   // the unfilled template author block ("First Author", "Second Author",
-  // "Third Author"): an unfilled template, not a deanonymization risk
-  placeholderRe: /\b(first|second|third) author/i,
+  // "Third Author"), or the class's own text when \author or \institute is
+  // left out ("No Author Given", "No Institute Given"): names nobody
+  placeholderRe: /\b(first|second|third) author|\bno (author|institute) given\b/i,
 
   headingGap: 15,           // min whitespace above a heading; template
                             // >= ~19.6, compressed spacing ~7-11
