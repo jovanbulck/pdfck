@@ -720,7 +720,8 @@ function lastLandmarks(doc, heads, rules) {
   const patterns = [REFS_RE, ...rules.sections.map(([, , pattern]) => pattern)];
   return patterns
     .map((re) => {
-      const hits = heads.filter((l) => re.test(l.text));
+      // the paper's title is no section, whatever it names
+      const hits = heads.filter((l) => re.test(l.text) && l.size < TITLE_MIN);
       const exact = hits.filter((l) => EXACT_TITLE_RE.test(l.text));
       const titled = hits.filter((l) => l.size >= doc.bodySize + HEADING_BUMP);
       return [exact, titled, hits].find((set) => set.length)?.pop();
