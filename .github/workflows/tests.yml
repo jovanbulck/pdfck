@@ -33,7 +33,7 @@ jobs:
         # Only on pushes to this repo; PR builds just verify compilation.
         if: github.event_name == 'push'
         run: |
-          git add tests/pdfs
+          git add tests/*/pdfs
           if git diff --cached --quiet; then
             echo "Committed PDFs are up to date."
           else
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: test-pdfs
-          path: tests/pdfs/*.pdf
+          path: tests/*/pdfs/*.pdf
 
   # Run the checker against the freshly built PDFs.
   test:
@@ -60,5 +60,5 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: test-pdfs
-          path: tests/pdfs
+          path: tests
       - run: node tests/run-tests.js

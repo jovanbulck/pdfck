@@ -1,9 +1,12 @@
 # Test suite
 
-One `.tex` + compiled `.pdf` per case, built on the official
-[USENIX Security '27 template](https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip)
-(vendored in `template/`) with `lipsum` filler. Each source's header comment
-states what it tests and the expected outcome; the name states the expectation:
+One directory per conference, named after its profile in `conferences/`,
+with one `.tex` + compiled `.pdf` per case, built on the conference's official
+template (vendored in `<conf>/template/`) with `lipsum` filler:
+
+- `usenix27/`: the [USENIX Security '27 template](https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip)
+
+Each source's header comment states what it tests and the expected outcome; the name states the expectation:
 
 - `good-*`: must report zero findings
 - `warn-*`: passes with specific warning(s)
@@ -23,9 +26,9 @@ build.sh              # recompile from source (needs TeX Live)
 
 ## Adding tests
 
-Adding a case: copy `sources/good-baseline.tex`, introduce exactly one
+Adding a case: copy `<conf>/sources/good-baseline.tex`, introduce exactly one
 deviation (document it in the header), build, verify with `cli.js`, add to
-`expected.json`, run the suite, commit the `.tex` (CI commits the `.pdf`).
+`<conf>/expected.json`, run the suite, commit the `.tex` (CI commits the `.pdf`).
 
 ## CI integration
 
