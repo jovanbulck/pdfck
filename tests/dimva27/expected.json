@@ -195,6 +195,10 @@
 
     { "name": "good-unnumbered-a-section",
       "purpose": "a body \\section*{A Note on ...} is not the start of the appendices",
-      "ok": true, "findings": [] }
+      "ok": true, "findings": [] },
+
+    { "name": "bad-multicol",
+      "purpose": "a body section set in two columns with multicol",
+      "ok": false, "findings": [["error", "one-column"]] }
   ]
 }

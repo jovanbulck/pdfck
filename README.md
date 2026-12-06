@@ -30,7 +30,7 @@ The table lists the USENIX Security '27 rules; DIMVA '27 differs as follows
 - `abstract-size` / `caption-size`: 9 pt; `heading-size`: 12 / 10 / 10 pt;
   `paragraph-size`: not checked (LNCS labels are italic).
 - `one-column` instead of `two-column` and `column-sep`: the layout must not
-  look two-column.
+  look two-column, and no page may set text in two columns (multicol).
 - `page-limit`: body ≤ 18 pages, then the bibliography ≤ 5 and the appendices
   (lettered sections) ≤ 2 pages, in either order.
 - No required sections; front-matter and heading-space thresholds re-measured

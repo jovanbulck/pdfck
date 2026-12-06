@@ -48,6 +48,9 @@ const COLUMN_EDGE_TOL = 2.0; // how close a line must sit to a column edge to
                              // count as that column's text (see columnEdges)
 const GUTTER_SHARE = 0.5;    // a page with more than this share of its lines
                              // reaching across the gutter is set in one column
+const COLUMN_LINE_FRAC = 0.35; // a column's line fills this much of the block
+                               // width (one-column pages: <= 4 such lines,
+                               // two-column ones: 10 or more)
 const MERGE_GAP = 16;        // fragments this close share a visual row (the
                              // template's column gutter is ~21 pt)
 
@@ -178,6 +181,15 @@ const MESSAGES = {
     level: "error",
     text: () =>
       "the layout looks two-column; the template sets a single column",
+  },
+
+  // same rule id: part of the paper set in two columns (e.g. with multicol)
+  "one-column-pages": {
+    rule: "one-column",
+    level: "error",
+    text: ({ pages }) =>
+      `page(s) ${pageList(pages)} set text in two columns; the template sets ` +
+      "a single column (shorter lines fit more text)",
   },
 
   // same rule id as two-column: the finding is that the layout is not in two
@@ -907,7 +919,22 @@ function checkTwoColumn(doc, r) {
   if (r.columns === 1 && split / body.length >= COLUMN_SHARE) {
     return [report("one-column")];
   }
-  return [];
+  return r.columns === 1 ? checkColumnPages(doc, r) : [];
+}
+
+// One-column pages with a stretch set in two columns: many lines of body-size
+// prose that each fill most of one half of the block. In one column only a
+// paragraph's short last line sits in one half like that.
+function checkColumnPages(doc, r) {
+  const pages = doc.pages.filter((p) => {
+    const mid = p.width / 2;
+    return p.number <= doc.bodyEndPage && solidLines(p).filter((l) =>
+      Math.abs(l.size - doc.bodySize) <= BODY_TOL && (l.x1 < mid || l.x0 > mid)
+      && l.x1 - l.x0 >= COLUMN_LINE_FRAC * r.blockW).length >= MIN_COLUMN_LINES;
+  }).map((p) => p.number);
+  return pages.length
+    ? [report("one-column-pages", { pages }, { page: pages[0], pages })]
+    : [];
 }
 
 // Page 1 is laid out to a fixed shape: the title block runs the full width of
