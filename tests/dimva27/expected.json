@@ -194,6 +194,10 @@
       "purpose": "the bibliography spills onto a sixth page, above the appendix heading",
       "ok": false, "findings": [["error", "page-limit"]] },
 
+    { "name": "good-refs-float-before-appendix",
+      "purpose": "a table floats above the appendix heading, on the page after a 5-page bibliography",
+      "ok": true, "findings": [] },
+
     { "name": "good-appendix-unnumbered",
       "purpose": "an appendix under \\section*{Appendix}: it still ends the bibliography",
       "ok": true, "findings": [] },

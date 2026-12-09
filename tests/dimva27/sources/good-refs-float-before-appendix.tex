@@ -1,0 +1,149 @@
+% =============================================================================
+% good-refs-float-before-appendix -- a table floats onto the page after
+% the bibliography, above the appendix heading.
+%
+% The bibliography takes 5 pages; the table at the top of page six
+% is no bibliography running on.
+%
+% Expected checker outcome: PASS.
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+
+\begin{document}
+\title{A Paper With a Table Above Its Appendix}
+\titlerunning{A Paper With a Table Above Its Appendix}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution(s)}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2]
+\newpage
+\section{Section 2}
+\lipsum[5-6]
+\newpage
+\section{Section 3}
+\lipsum[6-7]
+\newpage
+\section{Section 4}
+\lipsum[7-8]
+\newpage
+\section{Section 5}
+\lipsum[8-9]
+\newpage
+\section{Section 6}
+\lipsum[9-10]
+\newpage
+\section{Section 7}
+\lipsum[10-11]
+\newpage
+\section{Section 8}
+\lipsum[11-12]
+\newpage
+\section{Section 9}
+\lipsum[12-13]
+\newpage
+\section{Section 10}
+\lipsum[13-14]
+\newpage
+
+\begin{thebibliography}{99}
+\bibitem{r1x1} Author, F., Author, S.: Title of proceedings paper 1.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x2} Author, F., Author, S.: Title of proceedings paper 1.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x3} Author, F., Author, S.: Title of proceedings paper 1.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x4} Author, F., Author, S.: Title of proceedings paper 1.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x5} Author, F., Author, S.: Title of proceedings paper 1.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x6} Author, F., Author, S.: Title of proceedings paper 1.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x7} Author, F., Author, S.: Title of proceedings paper 1.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r1x8} Author, F., Author, S.: Title of proceedings paper 1.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\newpage
+\bibitem{r2x1} Author, F., Author, S.: Title of proceedings paper 2.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x2} Author, F., Author, S.: Title of proceedings paper 2.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x3} Author, F., Author, S.: Title of proceedings paper 2.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x4} Author, F., Author, S.: Title of proceedings paper 2.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x5} Author, F., Author, S.: Title of proceedings paper 2.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x6} Author, F., Author, S.: Title of proceedings paper 2.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x7} Author, F., Author, S.: Title of proceedings paper 2.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r2x8} Author, F., Author, S.: Title of proceedings paper 2.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\newpage
+\bibitem{r3x1} Author, F., Author, S.: Title of proceedings paper 3.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x2} Author, F., Author, S.: Title of proceedings paper 3.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x3} Author, F., Author, S.: Title of proceedings paper 3.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x4} Author, F., Author, S.: Title of proceedings paper 3.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x5} Author, F., Author, S.: Title of proceedings paper 3.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x6} Author, F., Author, S.: Title of proceedings paper 3.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x7} Author, F., Author, S.: Title of proceedings paper 3.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r3x8} Author, F., Author, S.: Title of proceedings paper 3.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\newpage
+\bibitem{r4x1} Author, F., Author, S.: Title of proceedings paper 4.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x2} Author, F., Author, S.: Title of proceedings paper 4.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x3} Author, F., Author, S.: Title of proceedings paper 4.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x4} Author, F., Author, S.: Title of proceedings paper 4.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x5} Author, F., Author, S.: Title of proceedings paper 4.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x6} Author, F., Author, S.: Title of proceedings paper 4.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x7} Author, F., Author, S.: Title of proceedings paper 4.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r4x8} Author, F., Author, S.: Title of proceedings paper 4.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\newpage
+\bibitem{r5x1} Author, F., Author, S.: Title of proceedings paper 5.1. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r5x2} Author, F., Author, S.: Title of proceedings paper 5.2. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r5x3} Author, F., Author, S.: Title of proceedings paper 5.3. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r5x4} Author, F., Author, S.: Title of proceedings paper 5.4. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r5x5} Author, F., Author, S.: Title of proceedings paper 5.5. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r5x6} Author, F., Author, S.: Title of proceedings paper 5.6. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r5x7} Author, F., Author, S.: Title of proceedings paper 5.7. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\bibitem{r5x8} Author, F., Author, S.: Title of proceedings paper 5.8. In: Conference 2016, LNCS, vol.~9999, pp. 1--13. Springer, Heidelberg (2016)
+\end{thebibliography}
+
+\newpage
+
+\appendix
+\begin{table}[t]
+\caption{An overview table deferred past the bibliography.}
+\centering\scriptsize
+\begin{tabular}{llll}
+\hline
+Technique & Mitigation & Concept & Victim \\
+\hline
+Scheduling & Author et al.~[1] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[2] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[3] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[4] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[5] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[6] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[7] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[8] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[9] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[10] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[11] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[12] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[13] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[14] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[15] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[16] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[17] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[18] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[19] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[20] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[21] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[22] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[23] & Accumulate-and-serve scheduling & end user$^1$ \\
+Scheduling & Author et al.~[24] & Accumulate-and-serve scheduling & end user$^1$ \\
+\hline
+\end{tabular}
+
+\normalsize $^1$ with privacy-enhancing tunnel, $^2$ with or without
+privacy-enhancing tunnel.
+\end{table}
+\section{Additional Results 1}
+\lipsum[51-52]
+\end{document}
