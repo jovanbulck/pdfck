@@ -17,6 +17,10 @@
       "purpose": "the template's default Computer Modern: the CFP fixes no font family",
       "ok": true, "findings": [] },
 
+    { "name": "good-lualatex",
+      "purpose": "LuaLaTeX's OpenType Latin Modern declares a tall ascent: the lines' ink still fits",
+      "ok": true, "findings": [] },
+
     { "name": "good-no-runningheads",
       "purpose": "the baseline without running heads",
       "ok": true, "findings": [] },

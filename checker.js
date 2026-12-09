@@ -54,6 +54,8 @@ const COLUMN_LINE_FRAC = 0.35; // a column's line fills this much of the block
 const PAGE_NUMBER_TOL = 12;  // how far off center a page number may sit (pt)
 const OVERFULL_MAX = 3;      // overfull prose lines a page may have (see
                              // overfullTol)
+const ASCENT = 0.8;          // ink reaches this far above the baseline (em)
+const DESCENT = 0.25;        // and this far below it
 const FLOAT_GAP = 15;        // \textfloatsep sets floats off by more than this
 const MERGE_GAP = 16;        // fragments this close share a visual row (the
                              // template's column gutter is ~21 pt)
@@ -521,10 +523,12 @@ function extractText(page, pageno) {
       tally(cur.fonts, fontName);
       tally(cur.baselines, Math.round(origin[1] * 10) / 10);
       const [ulx, uly, urx, ury, llx, lly, lrx, lry] = quad;
+      // the quad spans the font's declared ascent and descent, which some
+      // fonts (OpenType, as LuaLaTeX embeds them) overstate: cap it per em
       cur.x0 = Math.min(cur.x0, ulx, llx);
-      cur.y0 = Math.min(cur.y0, uly, ury);
+      cur.y0 = Math.min(cur.y0, Math.max(uly, ury, origin[1] - ASCENT * size));
       cur.x1 = Math.max(cur.x1, urx, lrx);
-      cur.y1 = Math.max(cur.y1, lly, lry);
+      cur.y1 = Math.max(cur.y1, Math.min(lly, lry, origin[1] + DESCENT * size));
     },
     endLine: finishLine,
     endTextBlock: finishLine,

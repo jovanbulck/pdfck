@@ -18,7 +18,9 @@ for conf in */; do
   for src in sources/*.tex; do
     name=$(basename "$src" .tex)
     echo "== $conf$name"
-    latexmk -pdf -interaction=nonstopmode -halt-on-error \
+    # a source may ask for another engine than pdfLaTeX: "% engine: lualatex"
+    engine=$(sed -n 's/^% engine: /-/p' "$src" | head -1)
+    latexmk "${engine:--pdf}" -interaction=nonstopmode -halt-on-error \
             -output-directory=build "$src" > "build/$name.log.txt" 2>&1 \
       || { echo "BUILD FAILED; last lines of log:"; tail -30 "build/$name.log.txt"; exit 1; }
     cp "build/$name.pdf" pdfs/
