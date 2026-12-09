@@ -38,8 +38,8 @@ The table lists the USENIX Security '27 rules; DIMVA '27 differs as follows
   look two-column, and no page may set text in two columns (multicol).
 - `page-limit`: body ≤ 18 pages, then the bibliography ≤ 5 and the appendices
   (lettered sections) ≤ 2 pages, in either order, and a body under 9 pages
-  warns; `refs-size`: the bibliography stays 9 pt, and `leading` covers the
-  appendices too.
+  warns; `refs-size`: the bibliography is at least 9 pt, and `leading` covers
+  the appendices too.
 - No required sections; front-matter and heading-space thresholds re-measured
   on the LNCS template.
 
@@ -63,7 +63,7 @@ gives a blinded author. Further:
 | `font-size`     | 10 pt body text       | dominant char size on body pages ≥ 9.8 pt                                          | ❌ error (⚠️ < 9.9)               |
 | `font-family`   | Times Roman           | dominant font is a Times variant                                                   | ❌ error                          |
 | `abstract-size` | 10 pt abstract        | dominant size of the page-1 abstract is 10 pt (± 0.35)                             | ❌ error (⚠️ if larger)           |
-| `caption-size`  | 10 pt float captions  | dominant size of the caption lines ("Figure 1: …", "Table 2. …")                    | ❌ error (⚠️ if larger)           |
+| `caption-size`  | 10 pt float captions  | dominant size of the caption lines ("Figure 1: …", "Table 2. …")                    | ❌ error (larger is fine)         |
 | `paragraph-size` | 10 pt run-in labels  | dominant size of the bold run-in `\paragraph` labels, beside body-size prose       | ❌ error (⚠️ if larger)           |
 | `heading-size`  | template heading sizes | dominant size per numbered level: 12 / 12 / 10 pt for `\section` / `\subsection` / `\subsubsection` | ❌ error (⚠️ if larger)          |
 | `leading`       | 12 pt leading         | dominant baseline distance ≥ 11.8 pt, per body page                                | ❌ error (⚠️ < 11.9)              |

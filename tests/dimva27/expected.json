@@ -82,6 +82,10 @@
       "purpose": "captions in \\scriptsize instead of \\small",
       "ok": false, "findings": [["error", "caption-size"]] },
 
+    { "name": "good-caption-large",
+      "purpose": "captions and bibliography in \\normalsize instead of \\small: larger is no squeeze",
+      "ok": true, "findings": [] },
+
     { "name": "bad-author-names",
       "purpose": "author block names the authors and their university",
       "ok": false, "findings": [["error", "anonymity"]] },

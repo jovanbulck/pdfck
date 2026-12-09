@@ -932,14 +932,16 @@ function abstractLines(doc) {
 }
 
 // The lines playing each role whose size the template fixes, as
-// [rule id, what the author sees, expected pt, lines]. Body pages only: the
-// end matter may legitimately run denser (see analyze).
+// [rule id, what the author sees, expected pt, lines, larger is fine?]. Body
+// pages only: the end matter may legitimately run denser (see analyze).
+// Captions and bibliographies set larger take more room, not less, so only
+// shrinking them counts.
 function* sizeRoles(doc, r) {
   const body = doc.pages.filter((p) => p.number <= doc.bodyEndPage);
   const lines = body.flatMap((p) => p.lines.filter(solid));
   yield ["abstract-size", "abstract lines", r.abstractPt, abstractLines(doc)];
   yield ["caption-size", "float captions", r.captionPt,
-         lines.filter((l) => CAPTION_RE.test(l.text))];
+         lines.filter((l) => CAPTION_RE.test(l.text)), true];
   yield ["paragraph-size", "run-in \\paragraph labels", r.paragraphPt,
          body.flatMap((p) => p.lines.filter((l) => paragraphLabel(doc, p, l)))];
   for (const [i, want] of r.headingPt.entries()) {
@@ -948,7 +950,8 @@ function* sizeRoles(doc, r) {
   }
   const refs = doc.parts.find((part) => part.what === "bibliography");
   if (r.refsPt && refs) {
-    yield ["refs-size", "bibliography entries", r.refsPt, partLines(doc, refs)];
+    yield ["refs-size", "bibliography entries", r.refsPt, partLines(doc, refs),
+           true];
   }
 }
 
@@ -962,17 +965,19 @@ function partLines(doc, { start, end, next }) {
 // The template fixes the size of the abstract, of float captions, of run-in
 // \paragraph labels and of every heading level; setting any of them smaller
 // reclaims space the 10 pt format reserves (larger is a deviation too, but
-// not a squeeze). Each role is judged by its DOMINANT size, the way body text
-// is (see checkFont): one \titleformat or \small explains every line it
-// touches, and a stray inline formula cannot trip the rule.
+// not a squeeze, and not flagged at all for captions and references). Each
+// role is judged by its DOMINANT size, the way body text is (see checkFont):
+// one \titleformat or \small explains every line it touches, and a stray
+// inline formula cannot trip the rule.
 function checkSizes(doc, r) {
   const findings = [];
-  for (const [rule, what, want, lines] of sizeRoles(doc, r)) {
+  for (const [rule, what, want, lines, largerOk] of sizeRoles(doc, r)) {
     if (want === null) continue;        // a size the template leaves open
     const sizes = new Map();
     for (const l of lines) tally(sizes, l.size);
     const got = mode(sizes);
     if (got === undefined || Math.abs(got - want) <= r.sizeTol) continue;
+    if (largerOk && got > want) continue;
     const off = lines.filter((l) => Math.abs(l.size - want) > r.sizeTol);
     findings.push(report("size",
       { rule, what, got, want, n: off.length,
