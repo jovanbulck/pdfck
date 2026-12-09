@@ -5,6 +5,10 @@
       "purpose": "compliant paper on the LNCS template (Times, running heads)",
       "ok": true, "findings": [] },
 
+    { "name": "good-microtype",
+      "purpose": "microtype protrudes a line-opening em-dash 2 pt into the left margin",
+      "ok": true, "findings": [] },
+
     { "name": "good-a4",
       "purpose": "the baseline on A4 paper: the block sits 1 pt lower than on letter",
       "ok": true, "findings": [] },

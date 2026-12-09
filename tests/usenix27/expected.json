@@ -19,6 +19,10 @@
       "purpose": "fully compliant short paper",
       "ok": true, "findings": [] },
 
+    { "name": "good-microtype",
+      "purpose": "microtype protrudes a line-opening em-dash 2 pt into the left margin",
+      "ok": true, "findings": [] },
+
     { "name": "good-full-length",
       "purpose": "compliant paper using the full 13-page body budget",
       "ok": true, "findings": [],

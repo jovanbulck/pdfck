@@ -16,7 +16,8 @@ export default Object.freeze({
   blockH: 19.3 * CM,        // plus 63 pt from the left, and 115.8 pt (letter)
   blockX0: 134.77,          // or 116.8 pt (A4) from the top; halfway between,
   blockY0: 116.34,          // both fit the tolerances below
-  bearingTol: 1.5,          // ink past the left/top edge (side bearing)
+  bearingTol: 3.5,          // ink past the left/top edge (side bearing,
+                            // microtype protrudes a leading dash 2 pt)
   overhangTol: 3.5,         // ink past the right/bottom edge (hyphen,
                             // descender)
   graphicsTol: 0.25 * IN,   // graphics may bleed a bit further
