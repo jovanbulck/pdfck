@@ -29,7 +29,8 @@ export const RULES = Object.freeze({
   blockH: 9 * IN,           // 0.75" side margins, 1" top margin
   blockX0: 0.75 * IN,
   blockY0: 1 * IN,
-  bearingTol: 1.5,          // ink past the left/top edge (side bearing, 0.6 pt)
+  bearingTol: 3.5,          // ink past the left/top edge (side bearing 0.6 pt,
+                            // microtype protrudes a leading dash 2 pt)
   overhangTol: 3.5,         // ink past the right/bottom edge (hyphen 1.7 pt,
                             // descender 2.2 pt)
   graphicsTol: 0.25 * IN,   // graphics may bleed a bit further
