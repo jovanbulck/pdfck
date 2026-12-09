@@ -80,6 +80,10 @@
       "purpose": "author block still names authors, affiliation, e-mail",
       "ok": false, "findings": [["error", "anonymity"]] },
 
+    { "name": "bad-author-names-link",
+      "purpose": "author block names authors beside an anonymized artifact link",
+      "ok": false, "findings": [["error", "anonymity"]] },
+
     { "name": "good-metadata-anonymous",
       "purpose": "a blinded PDF metadata author field ('Anonymous Submission') is fine",
       "ok": true, "findings": [] },
