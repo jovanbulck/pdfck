@@ -485,11 +485,17 @@ function extractText(page, pageno) {
 
   const finishLine = () => {
     if (!cur || total(cur.sizes) === 0) { cur = null; return; }
+    // a listing's line number, set smaller in the margin, is no part of the
+    // line: measure from the first glyph after it
+    const size = mode(cur.sizes), lefts = cur.lefts;
+    const n = lefts.findIndex(([c, , sz]) =>
+      !/\d/.test(c) || sz >= size - BODY_TOL);
+    const x0 = n > 0 ? Math.min(...lefts.slice(n).map(([, x]) => x)) : cur.x0;
     const line = {
       page: pageno, text: wellFormed(cur.text.trim()),
-      x0: cur.x0, y0: cur.y0, x1: cur.x1, y1: cur.y1,
+      x0, y0: cur.y0, x1: cur.x1, y1: cur.y1,
       baseline: mode(cur.baselines),
-      size: mode(cur.sizes), font: mode(cur.fonts),
+      size, font: mode(cur.fonts),
       nfonts: cur.fonts.size,  // 1 = uniformly styled row (see isHeading)
       chars: cur.text.replace(/\s/g, "").length,
     };
@@ -512,7 +518,7 @@ function extractText(page, pageno) {
     beginTextBlock() { prev = null; },     // gaps are measured within a block
     beginLine() { cur = { text: "", x0: Infinity, y0: Infinity, x1: -Infinity,
                           y1: -Infinity, sizes: new Map(), fonts: new Map(),
-                          baselines: new Map() }; },
+                          baselines: new Map(), lefts: [] }; },
     onChar(char, origin, font, size, quad) {
       const fontName = cur && char.trim() !== "" ? font.getName() : null;
       font.destroy();
@@ -523,6 +529,7 @@ function extractText(page, pageno) {
       tally(cur.fonts, fontName);
       tally(cur.baselines, Math.round(origin[1] * 10) / 10);
       const [ulx, uly, urx, ury, llx, lly, lrx, lry] = quad;
+      cur.lefts.push([char, Math.min(ulx, llx), size]);
       cur.x0 = Math.min(cur.x0, ulx, llx);
       cur.y0 = Math.min(cur.y0, uly, ury);
       cur.x1 = Math.max(cur.x1, urx, lrx);

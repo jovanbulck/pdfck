@@ -22,6 +22,10 @@
       "purpose": "captions in \\large instead of 10 pt: larger is no squeeze",
       "ok": true, "findings": [] },
 
+    { "name": "good-listing-numbers",
+      "purpose": "a listing's line numbers sit in the margin, 5 pt from the code",
+      "ok": true, "findings": [] },
+
     { "name": "good-tcolorbox",
       "purpose": "a default tcolorbox: its rounded fills stay inside the block",
       "ok": true, "findings": [] },
