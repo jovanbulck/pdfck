@@ -178,6 +178,10 @@
       "purpose": "one figure bleeding past the block",
       "ok": false, "findings": [["warning", "text-block"]] },
 
+    { "name": "good-tcolorbox",
+      "purpose": "a default tcolorbox: its rounded fills stay inside the block",
+      "ok": true, "findings": [] },
+
     { "name": "bad-wide-block",
       "purpose": "\\textwidth enlarged by 1 cm",
       "ok": false, "must": [["error", "text-block"]] },

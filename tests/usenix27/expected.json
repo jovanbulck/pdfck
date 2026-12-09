@@ -19,6 +19,10 @@
       "purpose": "fully compliant short paper",
       "ok": true, "findings": [] },
 
+    { "name": "good-tcolorbox",
+      "purpose": "a default tcolorbox: its rounded fills stay inside the block",
+      "ok": true, "findings": [] },
+
     { "name": "good-microtype",
       "purpose": "microtype protrudes a line-opening em-dash 2 pt into the left margin",
       "ok": true, "findings": [] },
