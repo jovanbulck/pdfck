@@ -251,6 +251,8 @@ ol#papers { list-style: none; padding: 0; margin: 0; }
 .strip i.warning { background: var(--warn); }
 .strip i.error { background: var(--fail); }
 .strip b { width: 1px; height: 13px; margin: 0 2px; background: var(--ink); }
+#peek { position: fixed; z-index: 10; pointer-events: none; line-height: 0;
+        background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
 .batch-key { font-size: .8rem; color: var(--faint); margin: .8rem 0 0; }
 
 /* the detail view of one batch paper */

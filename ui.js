@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 
 const THUMB_SCALE = 0.36; // page thumbnails
 const ZOOM_SCALE = 2.0;   // full-page zoom view
+const PEEK_SCALE = 0.6;   // flagged pages, shown on hover in the overview
 const COLORS = { window: "#2E7D43", content: "#2B5C8A", problem: "#B3261E" };
 
 // --- worker plumbing: one request, one matching reply, by id -----------------
@@ -193,6 +194,7 @@ function showOverview() {
   $("detail").hidden = true;
   $("batch").hidden = false;
   $("papers").replaceChildren(...entries.map(row));
+  $("peek").hidden = true;
   showFilters();
   scrollTo(0, overviewY);
   runBatch();
@@ -211,6 +213,16 @@ async function runBatch() {
       entry.error = exc.message;
     }
     if (run !== batchRun) return;
+    // render the flagged pages while the engine still holds this document
+    entry.peeks = new Map();
+    const r = entry.result;
+    for (let p = 1; r?.stats.page_boxes && p <= r.stats.pages; p++) {
+      if (pageLevel(r, p) === "ok") continue;
+      try {
+        entry.peeks.set(p, await renderPage(p, PEEK_SCALE, r));
+      } catch { return; } // superseded
+      if (run !== batchRun) return;
+    }
     entry.row.replaceWith(row(entry));
     showFilters();
   }
@@ -265,6 +277,18 @@ function row(entry) {
       const cell = document.createElement("i");
       const lvl = pageLevel(r, p);
       if (lvl !== "ok") cell.className = lvl;
+      const peek = entry.peeks?.get(p);
+      if (peek) {
+        cell.onmouseenter = (e) => {
+          const box = $("peek");
+          box.replaceChildren(peek);
+          box.style.left = `${Math.max(8, e.clientX - peek.width - 16)}px`;
+          box.style.top = `${Math.max(8, Math.min(e.clientY - peek.height / 2,
+                                                  innerHeight - peek.height - 8))}px`;
+          box.hidden = false;
+        };
+        cell.onmouseleave = () => { $("peek").hidden = true; };
+      }
       strip.appendChild(cell);
       if (p === r.stats.body_pages_limit && p < r.stats.pages) {
         strip.appendChild(document.createElement("b"));
@@ -422,7 +446,7 @@ function show(r, fileName) {
 // any findings located on it (red), and the gutter between the columns -- the
 // width the template gives it (green) against the width measured (blue, or red
 // when it is one of the findings).
-async function renderPage(p, scale) {
+async function renderPage(p, scale, r = result) {
   const reply = await ask({ type: "render", page: p, scale });
   const bitmap = await createImageBitmap(new Blob([reply.png], { type: "image/png" }));
   const canvas = document.createElement("canvas");
@@ -438,15 +462,15 @@ async function renderPage(p, scale) {
     ctx.setLineDash(dash || []);
     ctx.strokeRect(x0 * scale, y0 * scale, (x1 - x0) * scale, (y1 - y0) * scale);
   };
-  rect(result.stats.block_window, COLORS.window, [4, 3]);
-  if (result.stats.page_boxes[p - 1]) rect(result.stats.page_boxes[p - 1], COLORS.content);
-  const gutter = result.stats.gutter;
+  rect(r.stats.block_window, COLORS.window, [4, 3]);
+  if (r.stats.page_boxes[p - 1]) rect(r.stats.page_boxes[p - 1], COLORS.content);
+  const gutter = r.stats.gutter;
   if (gutter) {
-    const narrowed = result.findings.some((f) => f.rule === "column-sep");
+    const narrowed = r.findings.some((f) => f.rule === "column-sep");
     rect(gutter.allowed, COLORS.window, [4, 3]);
     rect(gutter.measured, narrowed ? COLORS.problem : COLORS.content);
   }
-  for (const f of result.findings) {
+  for (const f of r.findings) {
     if (f.page === p && f.bbox) rect(f.bbox, COLORS.problem);
     for (const [pg, b] of f.boxes || []) {
       if (pg === p) rect(b, COLORS.problem);
