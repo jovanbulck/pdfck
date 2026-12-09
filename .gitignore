@@ -2,3 +2,6 @@
 __pycache__/
 node_modules/
 tests/build/
+# Test PDFs are built and committed by CI (.github/workflows/tests.yml uses
+# `git add -f`); ignore local builds so they never clash with CI's copies.
+tests/pdfs/*.pdf
