@@ -82,8 +82,9 @@ const CAPTION_RE = /^(figure|table|listing|algorithm)\s*\d{1,2}\s*[.:]/i;
 const ABSTRACT_RE = /^Abstract\b/;
 const ANON_RE = /anonym|blind|redact|omitt|under (review|submission)|(paper|submission)\s*(#|no\b|number|id)/i;
 const AFFIL_RE = /universit|institut|college|laborator|department|school|academ|polytech|\.edu\b|\.ac\.|@/i;
-// an e-mail address or an ORCID iD (LNCS sets it in math: minus signs)
-const CONTACT_RE = /[\w.+-]+@[\w-]+\.[\w.-]+|\b(\d{4}[-−]){3}\d{3}[\dX]\b/;
+// an e-mail address (also {a, b}@domain) or an ORCID iD (LNCS sets it in
+// math: minus signs)
+const CONTACT_RE = /[\w.+}-]+@[\w-]+\.[\w.-]+|\b(\d{4}[-−]){3}\d{3}[\dX]\b/;
 // the authors naming a publication as their own: "our previous work", "our
 // paper [3]", "In [12], we showed", "we previously proposed [5]"; "as we
 // (previously) showed in Section 3" names no publication
@@ -1210,7 +1211,9 @@ function checkFrontMatter(doc, r) {
     ? p1.lines.filter((l) => solid(l) && l.y0 > titleBottom
                           && l.y1 < abstract.y0)
     : [];
-  const blinded = (l) => ANON_RE.test(l.text) || r.placeholderRe.test(l.text);
+  // an anonymized artifact link (anonymous.4open.science) blinds no one
+  const blinded = (l) => ANON_RE.test(l.text.replace(/\S+\.\S+\/\S*/g, ""))
+    || r.placeholderRe.test(l.text);
   if (!r.anonymous) {
     // camera-ready: the authors are named (when the abstract marks where the
     // author block ends, so it can be told apart)

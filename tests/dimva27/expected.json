@@ -94,6 +94,10 @@
       "purpose": "author block names the authors and their university",
       "ok": false, "findings": [["error", "anonymity"]] },
 
+    { "name": "bad-author-names-link",
+      "purpose": "named authors beside an anonymous.4open.science link and a {a, b}@domain address",
+      "ok": false, "findings": [["error", "anonymity"]] },
+
     { "name": "bad-title-space",
       "purpose": "whitespace below the title trimmed with negative vspace",
       "ok": false, "findings": [["error", "title-space"]] },
