@@ -593,8 +593,6 @@ function extractGraphics(page, width, height) {
                   y1: Math.min(rect[3], c[3], height) };
     if (box.x1 > box.x0 && box.y1 > box.y0) gfx.push(box);
   };
-  const plainStroke = new mupdf.StrokeState(
-    { lineCap: "Butt", lineJoin: "Miter", lineWidth: 1, miterLimit: 10 });
   const pathRect = (path, stroke, ctm) =>
     mupdf.Rect.transform(path.getBounds(stroke, mupdf.Matrix.identity), ctm);
   const unitRect = (ctm) => {            // the unit square under `ctm`
@@ -604,12 +602,12 @@ function extractGraphics(page, width, height) {
   };
   const drop = (...objs) => { for (const o of objs) o.destroy(); };
   const device = new mupdf.Device({
-    fillPath(path, evenOdd, ctm, cs) { record(pathRect(path, plainStroke, ctm)); drop(path, cs); },
+    fillPath(path, evenOdd, ctm, cs) { record(pathRect(path, null, ctm)); drop(path, cs); },
     strokePath(path, stroke, ctm, cs) { record(pathRect(path, stroke, ctm)); drop(path, stroke, cs); },
     fillImage(image, ctm) { record(unitRect(ctm)); drop(image); },
     fillImageMask(image, ctm, cs) { record(unitRect(ctm)); drop(image, cs); },
     fillShade(shade, ctm) { record(unitRect(ctm)); },
-    clipPath(path, evenOdd, ctm) { pushClip(pathRect(path, plainStroke, ctm)); drop(path); },
+    clipPath(path, evenOdd, ctm) { pushClip(pathRect(path, null, ctm)); drop(path); },
     clipStrokePath(path, stroke, ctm) { pushClip(pathRect(path, stroke, ctm)); drop(path, stroke); },
     clipImageMask(image, ctm) { pushClip(unitRect(ctm)); drop(image); },
     clipText(text) { pushClip(clip() || [0, 0, width, height]); drop(text); },
@@ -619,7 +617,6 @@ function extractGraphics(page, width, height) {
   page.run(device, mupdf.Matrix.identity);
   device.close();
   device.destroy();
-  plainStroke.destroy();
   return gfx;
 }
 
