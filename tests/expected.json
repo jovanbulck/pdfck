@@ -18,6 +18,10 @@
       "purpose": "fully compliant short paper",
       "ok": true, "findings": [] },
 
+    { "name": "good-caption-large",
+      "purpose": "captions in \\large instead of 10 pt: larger is no squeeze",
+      "ok": true, "findings": [] },
+
     { "name": "good-full-length",
       "purpose": "compliant paper using the full 13-page body budget",
       "ok": true, "findings": [],
