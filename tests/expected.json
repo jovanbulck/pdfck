@@ -43,6 +43,10 @@
       "purpose": "end matter opens the right column of page 14: a full column of body ran on",
       "ok": false, "must": [["error", "page-limit"]] },
 
+    { "name": "good-float-above-end",
+      "purpose": "a float deferred to the top of page 14, above the end matter: no run-on",
+      "ok": true, "findings": [], "rules": { "minBodyPages": 7 } },
+
     { "name": "good-wide-figure",
       "purpose": "compliant paper with a full-width figure and a table",
       "ok": true, "findings": [] },

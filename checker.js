@@ -112,6 +112,7 @@ const COLUMN_EDGE_TOL = 2.0; // how close a line must sit to a column edge to
 const GUTTER_SHARE = 0.5;    // a page with more than this share of its lines
                              // reaching across the gutter is set in one column
 const TITLE_MIN = 13, TITLE_MAX = 17; // the \Large title is ~14.3 pt
+const FLOAT_GAP = 15;        // \textfloatsep sets floats off by more than this
 const MERGE_GAP = 16;        // fragments this close share a visual row (the
                              // template's column gutter is ~21 pt)
 
@@ -1174,14 +1175,22 @@ function checkPageLimit(doc, r) {
 
 // Body text before `end` on its page, in reading order. Only body-size prose
 // counts (unless anySize): a figure or table carried over from the previous
-// page is not the body running on.
+// page is not the body running on, nor is any block of lines with a caption.
 function bodyPrecedes(doc, end, anySize = false) {
   const p = doc.pages[end.page - 1];
   const column = (l) => (l.x0 > p.width / 2 ? 1 : 0);
-  return p.lines.some((l) => solid(l)
-    && (anySize || Math.abs(l.size - doc.bodySize) <= BODY_TOL)
-    && (column(l) < column(end)
-        || (column(l) === column(end) && l.y1 <= end.y0)));
+  const blocks = [];
+  for (const l of p.lines.filter((l) => column(l) < column(end)
+         || (column(l) === column(end) && l.y1 <= end.y0))
+       .sort((a, b) => column(a) - column(b) || a.y0 - b.y0)) {
+    const prev = blocks.at(-1)?.at(-1);
+    const gap = prev && column(prev) === column(l) ? l.y0 - prev.y1 : Infinity;
+    if (gap > FLOAT_GAP) blocks.push([]);
+    blocks.at(-1).push(l);
+  }
+  return blocks.some((b) => !b.some((l) => CAPTION_RE.test(l.text))
+    && b.some((l) => solid(l)
+      && (anySize || Math.abs(l.size - doc.bodySize) <= BODY_TOL)));
 }
 
 // The CFP appendices must be present (required -> error, else warning).
