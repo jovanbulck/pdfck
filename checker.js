@@ -52,6 +52,8 @@ const COLUMN_LINE_FRAC = 0.35; // a column's line fills this much of the block
                                // width (one-column pages: <= 4 such lines,
                                // two-column ones: 10 or more)
 const PAGE_NUMBER_TOL = 12;  // how far off center a page number may sit (pt)
+const OVERFULL_MAX = 3;      // overfull prose lines a page may have (see
+                             // overfullTol)
 const FLOAT_GAP = 15;        // \textfloatsep sets floats off by more than this
 const MERGE_GAP = 16;        // fragments this close share a visual row (the
                              // template's column gutter is ~21 pt)
@@ -851,7 +853,11 @@ function checkTextBlock(doc, r) {
   const pages = [];
   for (const p of doc.pages) {
     const pl = solidLines(p);
-    const wide = pl.filter((l) => l.x0 < x.lo || l.x1 > x.hi);
+    let wide = pl.filter((l) => l.x0 < x.lo || l.x1 > x.hi);
+    // a few prose lines a word or list label past the edge: overfull \hboxes
+    if (wide.length <= OVERFULL_MAX && wide.every((l) =>
+        Math.max(x.lo - l.x0, l.x1 - x.hi) <= r.overfullTol
+        && Math.abs(l.size - doc.bodySize) <= BODY_TOL)) wide = [];
     const tall = pl.filter((l) => l.y0 < y.lo || l.y1 > y.hi);
     const culprits = wide.concat(tall.filter((l) => !wide.includes(l)));
     const out = culprits.length ? Math.max(...culprits.flatMap((l) =>

@@ -40,6 +40,8 @@ The table lists the USENIX Security '27 rules; DIMVA '27 differs as follows
   (lettered sections) ≤ 2 pages, in either order, and a body under 9 pages
   warns; `refs-size`: the bibliography is at least 9 pt, and `leading` covers
   the appendices too.
+- `text-block`: up to 3 body-size lines a page may reach 20 pt past the block
+  (a word in an overfull `\hbox`, a wide list label).
 - No required sections; front-matter and heading-space thresholds re-measured
   on the LNCS template.
 

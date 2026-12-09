@@ -158,6 +158,14 @@
       "purpose": "one unbreakable identifier overflows into the margin",
       "ok": false, "findings": [["warning", "text-block"]] },
 
+    { "name": "good-overfull-word",
+      "purpose": "words poke 5-16 pt past the right margin, up to three lines a page: overfull \\hboxes",
+      "ok": true, "findings": [] },
+
+    { "name": "good-wide-labels",
+      "purpose": "italic list labels (vii) and (viii) hang a few pt into the left margin",
+      "ok": true, "findings": [] },
+
     { "name": "warn-graphics-bleed",
       "purpose": "one figure bleeding past the block",
       "ok": false, "findings": [["warning", "text-block"]] },

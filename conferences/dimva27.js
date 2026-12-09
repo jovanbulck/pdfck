@@ -21,6 +21,8 @@ export default Object.freeze({
   overhangTol: 3.5,         // ink past the right/bottom edge (hyphen,
                             // descender)
   graphicsTol: 0.25 * IN,   // graphics may bleed a bit further
+  overfullTol: 20,          // a few prose lines this far past the block are
+                            // overfull \hboxes or wide list labels: no finding
   headZone: 28,             // the runningheads option sets a 9 pt line in the
   headPt: 9.3,              // 12 pt \headheight, 16 pt above the block
 
