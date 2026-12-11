@@ -162,6 +162,10 @@
       "purpose": "one table wider than the block: an honest slip",
       "ok": false, "findings": [["warning", "text-block"]] },
 
+    { "name": "warn-raised-table",
+      "purpose": "a top table pulled 6 mm up by \\vspace*: its caption is no running head",
+      "ok": false, "findings": [["warning", "text-block"]] },
+
     { "name": "warn-overfull-line",
       "purpose": "one unbreakable identifier overflows into the margin",
       "ok": false, "findings": [["warning", "text-block"]] },

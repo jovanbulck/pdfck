@@ -652,8 +652,10 @@ export function analyze(doc, rules) {
   const sizes = new Map(), fonts = new Map();
   const pages = [];
   // a running head: the small line the template sets just above the block
+  // (a table caption pulled up into the margin is just as small, but no head)
   const head = (l) => rules.headZone && l.y1 <= rules.blockY0
-    && l.y0 >= rules.blockY0 - rules.headZone && l.size <= rules.headPt;
+    && l.y0 >= rules.blockY0 - rules.headZone && l.size <= rules.headPt
+    && !CAPTION_RE.test(l.text);
   for (let i = 0; i < doc.countPages(); i++) {
     const page = doc.loadPage(i);
     const [x0, y0, x1, y1] = page.getBounds();
