@@ -312,6 +312,12 @@ const FILTERS = [["all", "All"], ["error", "Errors"], ["warning", "Warnings"],
 const shown = (level) => filter === "all" || level === filter;
 
 function showFilters() {
+  // the summary and the CSV export wait until every paper has a verdict
+  const waiting = entries.some((e) => levelOf(e) === "pending");
+  for (const id of ["copy-all", "csv"]) {
+    $(id).disabled = waiting;
+    $(id).title = waiting ? "available once every PDF is checked" : "";
+  }
   const n = (key) => entries.filter((e) => key === "all" || levelOf(e) === key).length;
   $("filters").replaceChildren(...FILTERS.map(([key, label]) => {
     const button = document.createElement("button");
@@ -329,14 +335,40 @@ function showFilters() {
 $("copy-all").onclick = () => {
   const lines = entries.map((e) => {
     const level = levelOf(e);
-    const tag = { ok: "PASS", warning: "WARN", error: "FAIL", pending: "...." }[level];
+    const tag = { ok: "PASS", warning: "WARN", error: "FAIL" }[level];
     const rules = e.error ? `could not analyze: ${e.error}`
-      : e.result ? [...new Set(e.result.findings.map((f) => f.rule))].join(", ")
-      : "not checked yet";
+      : [...new Set(e.result.findings.map((f) => f.rule))].join(", ");
     return `${tag}  ${e.file.name}${rules ? `  (${rules})` : ""}`;
   });
   copy($("copy-all"), [`${rulesName()} format checker v${VERSION}: ` +
     `${plural(entries.length, "PDF")}`, ...lines].join("\n"));
+};
+
+// The overview as CSV: HotCRP paper id (from names like dimva27r1-paper12.pdf
+// or sec27-final12.pdf; the column is left out when no name carries one),
+// file name, verdict, the rules tripped and the findings in full, one per line.
+const hotcrpId = (name) => name.match(/(?:^|[-_])(?:paper|final)(\d+)(?!\d)/i)?.[1];
+const csvField = (v) => /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+
+$("csv").onclick = () => {
+  const ids = entries.map((e) => hotcrpId(e.file.name) ?? "");
+  const withId = ids.some(Boolean);
+  const rows = entries.map((e, i) => {
+    const verdict = e.error ? "ERROR"
+      : { ok: "PASS", warning: "WARN", error: "FAIL", pending: "PENDING" }[levelOf(e)];
+    const findings = e.result?.findings ?? [];
+    const rules = [...new Set(findings.map((f) => f.rule))].join(" ");
+    const details = e.error ? `could not analyze: ${e.error}`
+      : findings.map((f) => `${f.level.toUpperCase()} [${f.rule}] ${f.message}`).join("\n");
+    return [...(withId ? [ids[i]] : []), e.file.name, verdict, rules, details];
+  });
+  const head = [...(withId ? ["id"] : []), "filename", "verdict", "rules", "details"];
+  const text = [head, ...rows].map((r) => r.map(csvField).join(",")).join("\r\n") + "\r\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = `${conf}${camera ? "-camera-ready" : ""}-format-check.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 0);
 };
 
 // --- the detail view of one PDF -----------------------------------------------

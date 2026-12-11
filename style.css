@@ -341,6 +341,9 @@ button {
 }
 button:hover { border-color: var(--measure); background: #f4f8fc; }
 button svg { width: .9em; height: .9em; stroke: currentColor; fill: none; stroke-width: 2; }
+.batch-head button:disabled, .batch-head button:disabled:hover {
+  color: var(--faint); border-color: var(--line); background: #f4f4f4; cursor: default;
+}
 button.done { border-color: var(--pass); color: var(--pass); }
 #copy { margin-left: auto; }
 
