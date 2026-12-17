@@ -969,7 +969,11 @@ function checkTextBlock(doc, r) {
     // a line only a URL pushes past the right edge is no enlarged block:
     // checkUrls reports it on its own
     const urls = new Set(urlOverruns(doc, p, r, null).map((u) => u.line));
-    const pl = solidLines(p).filter((l) => !urls.has(l));
+    // final papers may carry the publisher's notice (copyright, DOI) in
+    // small print below page 1's block
+    const notice = (l) => r.notice && p.number === 1
+      && l.y0 >= r.blockY0 + r.blockH && l.size < doc.bodySize - BODY_TOL;
+    const pl = solidLines(p).filter((l) => !urls.has(l) && !notice(l));
     let wide = pl.filter((l) => l.x0 < x.lo || l.x1 > x.hi);
     // a few prose lines a word or list label past the edge: overfull \hboxes
     if (wide.length <= OVERFULL_MAX && wide.every((l) =>

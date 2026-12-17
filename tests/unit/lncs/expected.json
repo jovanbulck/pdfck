@@ -297,6 +297,20 @@
       "purpose": "the same final paper checked as a submission: the named authors fail",
       "ok": false, "must": [["error", "anonymity"]] },
 
+    { "name": "good-camera-ready-notice",
+      "purpose": "a final paper with the publisher's small-print notice below page 1's block",
+      "ok": true, "findings": [],
+      "cameraReady": true },
+
+    { "name": "good-camera-ready-notice",
+      "purpose": "the same notice in a submission: text outside the block",
+      "ok": false, "must": [["error", "anonymity"], ["warning", "text-block"]] },
+
+    { "name": "warn-camera-ready-notice-large",
+      "purpose": "a notice below page 1 in body-size type: no publisher's small print",
+      "ok": false, "findings": [["warning", "text-block"]],
+      "cameraReady": true },
+
     { "name": "bad-camera-ready-body-too-long",
       "purpose": "final paper whose body runs onto page 19: the CFP limits still apply",
       "ok": false, "findings": [["error", "page-limit"]],
