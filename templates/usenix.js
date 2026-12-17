@@ -18,6 +18,8 @@ export default Object.freeze({
   overhangTol: 3.5,         // ink past the right/bottom edge (hyphen 1.7 pt,
                             // descender 2.2 pt)
   graphicsTol: 0.25 * IN,   // graphics may bleed a bit further
+  overfullTol: 3,           // a few prose lines this far past the block are
+                            // microtype's hanging quotes or overfull \hboxes
 
   columns: 2,
 

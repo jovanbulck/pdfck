@@ -32,6 +32,10 @@
       "purpose": "microtype protrudes a line-opening em-dash 2 pt into the left margin",
       "ok": true, "findings": [] },
 
+    { "name": "good-microtype-quotes",
+      "purpose": "microtype hangs italic quotes that open a line 3.9 pt into the margin",
+      "ok": true, "findings": [] },
+
     { "name": "good-bottom-math",
       "purpose": "subscripts on a column's last line hang below the block",
       "ok": true, "findings": [] },
