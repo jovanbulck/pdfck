@@ -1,5 +1,13 @@
 # Test suite
 
+Two kinds of tests, each directory with its scripts:
+
+- `unit/`: made-up LaTeX papers on each template, each with one deviation
+  (one rule at work), and the outcome the checker must report.
+- `proceedings/`: the published papers of earlier years, and what the
+  checker reports on them: published papers should pass, so a finding hints
+  at a false positive.
+
 ## Unit tests
 
 One directory per template, named after its layout in `templates/`, with
@@ -43,3 +51,20 @@ PDFs are committed so the suite runs anywhere; CI rebuilds them from
 source on every push and commits refreshed PDFs whenever a source changed,
 then runs the checker against the fresh build.
 
+## Published proceedings
+
+```
+proceedings/check.sh volume.pdf sec26 out
+```
+
+checks every paper of a proceedings volume in camera-ready mode, against
+that year's rules (`conferences/sec26.js`): it splits the volume with
+`proceedings/split-<template>.sh` (needs qpdf, jq, perl)
+and writes `out/findings.txt`. CI runs it on each volume below and diffs
+the findings against its `proceedings/<volume>.expected`. The volumes are
+not in this repository: CI downloads them from release assets of the private repository
+`jovanbulck/pdfck-data` (secret `PROCEEDINGS_TOKEN`, a token that can only
+read that repository), on pushes only. To run the checks locally, get the
+volumes from their publishers:
+
+- USENIX Security '26: the [full proceedings](https://www.usenix.org/sites/default/files/sec26_full_proceedings.pdf) (open access)

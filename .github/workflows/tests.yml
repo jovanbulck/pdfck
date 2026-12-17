@@ -62,3 +62,38 @@ jobs:
           name: test-pdfs
           path: tests/unit
       - run: node tests/unit/run-tests.js
+
+  # Run the checker over last year's published papers (camera-ready mode)
+  # and compare with the recorded findings: a change in what it flags must
+  # be intended, and recorded by updating tests/proceedings/<volume>.expected.
+  # The volumes are release assets of a private repo, read with a token
+  # limited to that repo (secret PROCEEDINGS_TOKEN), on pushes here only --
+  # never for pull requests or forks. This job: the volumes on the USENIX
+  # template (open access).
+  usenix-proceedings:
+    name: checker vs USENIX-template proceedings
+    if: github.repository == 'jovanbulck/pdfck' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get install -y --no-install-recommends qpdf
+      - run: |
+          gh release download proceedings --repo jovanbulck/pdfck-data \
+            --pattern sec26.pdf
+          sha256sum -c <<EOF
+          5d36ca4889464ae5f0471e334f6400b6f3b1d1d0aa22559866e1a3ec8608d263  sec26.pdf
+          EOF
+        env:
+          GH_TOKEN: ${{ secrets.PROCEEDINGS_TOKEN }}
+      - run: tests/proceedings/check.sh sec26.pdf sec26 sec26
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proceedings-report
+          path: |
+            */report.jsonl
+            */findings.txt
+      - run: diff tests/proceedings/sec26.expected sec26/findings.txt
+
