@@ -142,8 +142,8 @@ const MESSAGES = {
     level: ({ systematic }) => (systematic ? "error" : "warning"),
     text: ({ page, n, text, out, wide, tall, r }) =>
       `page ${page}: ${n} line(s) near "${text.slice(0, 40)}" fall ` +
-      `${out.toFixed(0)} pt outside the ${blockStr(r)} text block ` +
-      `(+${num(r.bearingTol)}-${num(r.overhangTol)} pt for ink); ` +
+      `${out.toFixed(out < 1 ? 1 : 0)} pt outside the ${blockStr(r)} ` +
+      `text block (+${num(r.bearingTol)}-${num(r.overhangTol)} pt for ink); ` +
       (!tall ? "an over-wide table, listing, or figure?"
         : !wide ? "text above or below the block: a header/footer, or " +
                   "squeezed-in lines?"
