@@ -48,8 +48,13 @@ function startWorker() {
       if (msg.type === "error") request.reject(new Error(msg.message));
       else request.resolve(msg);
     };
-    worker.onerror = (event) =>
-      reject(new Error(event.message || "unknown error"));
+    // a crash after startup fails whatever still waits on this engine
+    worker.onerror = (event) => {
+      const exc = new Error(event.message || "the checker engine crashed");
+      for (const request of pending.values()) request.reject(exc);
+      pending = new Map();
+      reject(exc);
+    };
   });
 }
 
@@ -223,7 +228,12 @@ async function runBatch() {
       if (pageLevel(r, p) === "ok") continue;
       try {
         entry.peeks.set(p, await renderPage(p, PEEK_SCALE, r));
-      } catch { return; } // superseded
+      } catch (exc) {
+        if (exc.message === "superseded" || run !== batchRun) return;
+        // previews are extras: one that fails must not stall the batch
+        console.warn(`${entry.file.name}: page ${p} preview failed:`, exc);
+        break;
+      }
       if (run !== batchRun) return;
     }
     entry.row.replaceWith(row(entry));
