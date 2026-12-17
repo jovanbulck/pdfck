@@ -1,11 +1,14 @@
 # Test suite
 
-One directory per conference, named after its profile in `conferences/`,
-with one `.tex` + compiled `.pdf` per case, built on the conference's official
-template (vendored in `<conf>/template/`) with `lipsum` filler:
+## Unit tests
 
-- `usenix27/`: the [USENIX Security '27 template](https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip)
-- `dimva27/`: Springer's [LNCS template](https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines) (`llncs.cls` 2.25)
+One directory per template, named after its layout in `templates/`, with
+one `.tex` + compiled `.pdf` per case, built on the official template
+(vendored in `<template>/template/`) with `lipsum` filler, and checked
+against the conference its `expected.json` names (`conf`):
+
+- `usenix/`: the [USENIX Security '27 template](https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip)
+- `lncs/`: Springer's [LNCS template](https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines) (`llncs.cls` 2.25)
 
 Each source's header comment states what it tests and the expected outcome; the name states the expectation:
 
@@ -18,26 +21,24 @@ Each source's header comment states what it tests and the expected outcome; the 
 deck, split one PDF per variant, with the deck's red banner labels redacted
 out so only the trick itself is measured.
 
-## Running
-
 ```
-node run-tests.js     # checker vs committed PDFs (no LaTeX needed)
-build.sh              # recompile from source (needs TeX Live)
+node unit/run-tests.js        # checker vs committed PDFs (no LaTeX needed)
+unit/build.sh                 # recompile from source (needs TeX Live)
 ```
 
-## Adding tests
-
-Adding a case: copy `<conf>/sources/good-baseline.tex`, introduce exactly one
-deviation (document it in the header), build, verify with `cli.js`, add to
-`<conf>/expected.json`, run the suite, commit the `.tex` (CI commits the `.pdf`).
+Adding a case: copy `<template>/sources/good-baseline.tex`, introduce exactly
+one deviation (document it in the header), build, verify with `cli.js`, add to
+`<template>/expected.json`, run the suite, commit the `.tex` (CI commits the
+`.pdf`).
 A source that needs another engine than pdfLaTeX names it in a line
 `% engine: lualatex` (as `latexmk -lualatex`).
 A case with `"cameraReady": true` is checked against the conference's rules
 for final papers; a PDF may appear twice, once in each mode.
 The cases are short papers, so the runner turns the short-body warning off
-(`minBodyPages: 0`) unless a case sets it in its `rules`, which override the
-conference profile for that case.
+(`pages.minBody: 0`) unless a case sets it in its `rules`, which override the
+conference profile for that case (its page limits one by one).
 
-## CI integration
+PDFs are committed so the suite runs anywhere; CI rebuilds them from
+source on every push and commits refreshed PDFs whenever a source changed,
+then runs the checker against the fresh build.
 
-PDFs are committed so the suite runs anywhere; CI rebuilds them from source on every push and commits refreshed PDFs whenever a source changed, then runs the checker against the fresh build.

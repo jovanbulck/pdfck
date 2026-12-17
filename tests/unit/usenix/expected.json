@@ -7,9 +7,10 @@
     "  must:     [level, rule] pairs that must be present -- used for the",
     "            bad-* cases where a trick may trip additional checks.",
     "  rules:    profile values overridden for this case; the runner turns",
-    "            the short-body warning (minBodyPages) off unless set here.",
+    "            the short-body warning (pages.minBody) off unless set here.",
     "  cameraReady: check against the conference's rules for final papers."
   ],
+  "conf": "sec27",
   "cases": [
     { "name": "good-unmodified-template",
       "purpose": "the official USENIX template, verbatim (placeholder author block included)",
@@ -34,7 +35,7 @@
     { "name": "good-full-length",
       "purpose": "compliant paper using the full 13-page body budget",
       "ok": true, "findings": [],
-      "rules": { "minBodyPages": 7 } },
+      "rules": { "pages": { "minBody": 7 } } },
 
     { "name": "good-body-at-limit",
       "purpose": "boundary: end-matter begins at the top of page 14 (body = exactly 13 pages)",
@@ -267,7 +268,7 @@
     { "name": "warn-short-body",
       "purpose": "a body far below the page budget, with the short-body warning on",
       "ok": false, "findings": [["warning", "page-limit"]],
-      "rules": { "minBodyPages": 7 } },
+      "rules": { "pages": { "minBody": 7 } } },
 
     { "name": "good-camera-ready",
       "purpose": "compliant final paper: named authors, acknowledgments, no page numbers",

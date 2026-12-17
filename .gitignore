@@ -1,7 +1,9 @@
 .venv/
 __pycache__/
 node_modules/
-tests/*/build/
+tests/unit/*/build/
 # Test PDFs are built and committed by CI (.github/workflows/tests.yml uses
 # `git add -f`); ignore local builds so they never clash with CI's copies.
-tests/*/pdfs/*.pdf
+tests/unit/*/pdfs/*.pdf
+# written by the Pages deployment (.github/workflows/pages.yml)
+conferences/list.json

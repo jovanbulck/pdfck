@@ -25,6 +25,10 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      # the conferences, for the web page (a browser cannot list a directory)
+      - run: |
+          ls conferences/*.js | xargs -n1 basename | jq -R . | jq -s . \
+            > conferences/list.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

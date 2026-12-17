@@ -1,10 +1,9 @@
-// USENIX Security '27: the CFP formatting policy, measured on the official
-// template. Every threshold includes a tolerance.
+// The USENIX template (usenix.sty): its layout, measured on its own output,
+// for the conferences that use it (see conferences/). Every threshold
+// includes a tolerance.
 const IN = 72.0; // PDF points per inch
 
 export default Object.freeze({
-  name: "USENIX Security '27",
-  cfp: "https://www.usenix.org/conference/usenixsecurity27/call-for-papers",
   blockName: "7″ × 9″",
 
   papers: [["U.S. letter", 8.5 * IN, 11 * IN]],
@@ -28,9 +27,6 @@ export default Object.freeze({
   gutterPages: 3,           // body pages laid out without the gutter that
                             // only warn: a full-page float has no columns
                             // either. More than this is an error.
-
-  bodyPages: 13,            // main body before References
-  minBodyPages: 7,          // a shorter body warns (an incomplete paper?)
 
   fontRe: /times|nimbus|termes|stix|ptmr|txr/i,  // body font must be Times
   fontName: "Times Roman",
@@ -66,26 +62,4 @@ export default Object.freeze({
   bodyStartMin: 2.8 * IN,   // block) reserves the top ~3.5", where the body
                             // (its abstract) begins. Starting above this can
                             // only come from reclaiming that reserved space.
-
-  sections: [               // appendices (see CFP), placed after the main
-                            // body and before References; they do NOT count
-                            // toward the page limit (checkPageLimit ends the
-                            // body at the first of these or References).
-                            // [rule id, heading, detection regex, required?]
-                            // (missing: required -> error, else warning)
-    ["open-science", "Open Science", /open science/i, true],
-    ["ethics", "Ethics / Ethical Considerations", /ethic/i, false],
-  ],
-  anonymous: true,          // double-blind: the anonymity checks apply
-
-  // Final papers (camera-ready mode), per the CFP and the instructions for
-  // accepted papers: authors named, at most 20 pages in all (bibliography
-  // and appendices included), page numbers suppressed. Open Science stays
-  // required and Ethical Considerations strongly encouraged, as above.
-  camera: {
-    anonymous: false,
-    bodyPages: null,
-    totalPages: 20,
-    pageNumbers: false,
-  },
 });

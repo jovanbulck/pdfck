@@ -28,12 +28,12 @@ jobs:
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-fonts-recommended texlive-bibtex-extra texlive-luatex latexmk
       - name: Compile test sources
-        run: tests/build.sh
+        run: tests/unit/build.sh
       - name: Commit refreshed PDFs
         # Only on pushes to this repo; PR builds just verify compilation.
         if: github.event_name == 'push'
         run: |
-          git add -f tests/*/pdfs   # -f: PDFs are gitignored for local builds
+          git add -f tests/unit/*/pdfs   # -f: gitignored for local builds
           if git diff --cached --quiet; then
             echo "Committed PDFs are up to date."
           else
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: test-pdfs
-          path: tests/*/pdfs/*.pdf
+          path: tests/unit/*/pdfs/*.pdf
 
   # Run the checker against the freshly built PDFs.
   test:
@@ -60,5 +60,5 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: test-pdfs
-          path: tests
-      - run: node tests/run-tests.js
+          path: tests/unit
+      - run: node tests/unit/run-tests.js

@@ -2,7 +2,8 @@
 //
 // Measures the geometry of a submitted PDF against the CFP formatting
 // requirements: every threshold is published in the conference's profile
-// (conferences/) and includes a generous tolerance.
+// (conferences/, on its template's layout in templates/) and includes a
+// generous tolerance.
 //
 // The same file runs in the browser (see worker.js) and under Node
 // (see cli.js); in both cases the PDF is analyzed locally and never
@@ -19,9 +20,9 @@ import * as mupdf from "./vendor/mupdf/mupdf.js";
 // Node the query is empty
 const V = new URL(import.meta.url).search;
 const { VERSION } = await import(`./version.js${V}`);
-const { default: CONFERENCES, profileFor } =
+const { default: CONFERENCES, conferenceId, profileFor } =
   await import(`./conferences/index.js${V}`);
-export { VERSION, CONFERENCES, profileFor };
+export { VERSION, CONFERENCES, conferenceId, profileFor };
 export const IN = 72.0; // PDF points per inch
 
 // --- detection heuristics (how we recognize things, not what the CFP says) ---
@@ -68,8 +69,6 @@ const MERGE_GAP = 16;        // fragments this close share a visual row (the
 const BOLD_RE = /bold|medi|heavy|black/i; // Nimbus bold = "-Medi"
 // the CFP mandates these appendix titles verbatim ("this appendix must have
 // exactly this title"), optionally numbered or lettered by \appendix
-const EXACT_TITLE_RE =
-  /^(\d{1,2}|[A-Z])?[.\s]*(ethical considerations|open science)\s*$/i;
 const REFS_RE = /^\s*(\d{1,2}|[A-Za-z])?[.\s]*(references|bibliography)\s*$/i;
 const SECTION_RE = new RegExp(
   // a numbered heading is "N[.N] Word" whose word starts with a capital
@@ -320,7 +319,7 @@ const MESSAGES = {
     level: "warning",
     text: ({ r }) =>
       "no References or appendix heading found; the " +
-      `${r.bodyPages}-page main-body limit could not be verified`,
+      `${r.pages.body}-page main-body limit could not be verified`,
   },
 
   "page-limit-no-refs": {
@@ -336,7 +335,7 @@ const MESSAGES = {
     level: "warning",
     text: ({ n, r }) =>
       `the main body has only ${n} page(s)` +
-      (r.bodyPages ? ` of the ${r.bodyPages} allowed` : "") +
+      (r.pages.body ? ` of the ${r.pages.body} allowed` : "") +
       `; is this the complete ${r.anonymous ? "submission" : "paper"}?`,
   },
 
@@ -346,7 +345,7 @@ const MESSAGES = {
     level: "error",
     text: ({ n, r }) =>
       `the paper has ${n} pages; final papers may have at most ` +
-      `${r.totalPages}, including the bibliography and appendices`,
+      `${r.pages.total}, including the bibliography and appendices`,
   },
 
   "page-numbers": {
@@ -361,7 +360,7 @@ const MESSAGES = {
     rule: "page-limit",
     level: "error",
     text: ({ text, page, r }) =>
-      `the main body must fit in ${r.bodyPages} pages, but it runs onto ` +
+      `the main body must fit in ${r.pages.body} pages, but it runs onto ` +
       `page ${page}, where "${text.slice(0, 30)}" (its first end heading) begins`,
   },
 
@@ -378,9 +377,8 @@ const MESSAGES = {
     rule: ({ rule }) => rule,
     level: ({ required }) => (required ? "error" : "warning"),
     text: ({ title, required }) =>
-      `no '${title}' section heading found; this appendix is ` +
-      `${required ? "required" : "strongly encouraged where applicable"} ` +
-      "(see CFP)",
+      `no '${title}' section heading found; the CFP ` +
+      `${required ? "requires" : "recommends"} it`,
   },
 
   "metadata-blinded": {
@@ -710,7 +708,7 @@ export function analyze(doc, rules) {
       }
     }
   }
-  result.parts = budgetedParts(result, rules);
+  result.parts = endParts(result, rules);
   return result;
 }
 
@@ -719,11 +717,12 @@ export function analyze(doc, rules) {
 // the one where the bibliography/appendices start are free (see analyze;
 // the marker page itself still holds body text above the heading), so
 // legitimately denser text cannot skew the line-spacing measurement --
-// except appendices with a page budget of their own (see budgetedParts).
+// except appendices with a page budget of their own (see endParts).
 function bodyGaps(doc) {
   const result = [];
   const proseWidth = PROSE_MIN_FRAC * (doc.window.x.hi - doc.window.x.lo);
-  const appendix = doc.parts.find((part) => part.what === "appendices");
+  const appendix = doc.parts.find((part) =>
+    part.what === "appendices" && part.limit);
   for (const p of doc.pages) {
     if (p.number > doc.bodyEndPage && !(appendix
         && p.number >= appendix.start.page && p.number <= appendix.end)) continue;
@@ -791,12 +790,12 @@ function endMatter(doc, rules) {
 // heading: the template's own appendix boilerplate ("... study the Ethics
 // Guidelines ...") is bold body text and matches the loose pattern too.
 function lastLandmarks(doc, heads, rules) {
-  const patterns = [REFS_RE, ...rules.sections.map(([, , pattern]) => pattern)];
-  return patterns
-    .map((re) => {
+  const ends = [{ match: REFS_RE }, ...sections(rules)];
+  return ends
+    .map(({ match, title }) => {
       // the paper's title is no section, whatever it names
-      const hits = heads.filter((l) => re.test(l.text) && l.size < rules.titlePt[0]);
-      const exact = hits.filter((l) => EXACT_TITLE_RE.test(l.text));
+      const hits = heads.filter((l) => match.test(l.text) && l.size < rules.titlePt[0]);
+      const exact = hits.filter((l) => title && numbered(l.text) === title.toLowerCase());
       const titled = hits.filter((l) => l.size >= doc.bodySize + HEADING_BUMP);
       return [exact, titled, hits].find((set) => set.length)?.pop();
     })
@@ -814,16 +813,28 @@ function appendixStart(doc, heads, rules) {
     && !heads.slice(i + 1).some((n) => headingDepth(doc, n)));
 }
 
-// The parts after the body that have their own page budget, in page order:
-// [{start, what, limit, end, next}], where `end` is the part's last page --
-// the page the next part starts on if this one's text runs onto it.
-function budgetedParts(doc, rules) {
-  if (!rules.refsPages) return [];
+// The CFP's sections, each with its pattern: the title's own by default.
+function sections(rules) {
+  const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return rules.sections.map((s) =>
+    ({ ...s, match: s.match || new RegExp(escape(s.title), "i") }));
+}
+
+// A heading's text without its number, in lower case ("7 Open Science").
+function numbered(text) {
+  return text.replace(/^(\d{1,2}[.\s]*|[A-Z][.\s]+)?/, "").trim().toLowerCase();
+}
+
+// The parts after the body, in page order: [{start, what, limit, end,
+// next}], where `limit` is the part's own page budget, if any, and `end` its
+// last page -- the page the next part starts on if this one's text runs
+// onto it.
+function endParts(doc, rules) {
   const heads = [...headings(doc)];
-  const refs = doc.endMatter.find((l) => REFS_RE.test(l.text));
-  const appendix = appendixStart(doc, heads, rules);
-  const parts = [[refs, "bibliography", rules.refsPages],
-                 [appendix, "appendices", rules.appendixPages]]
+  const parts = [[doc.endMatter.find((l) => REFS_RE.test(l.text)),
+                  "bibliography", rules.pages.references],
+                 [appendixStart(doc, heads, rules), "appendices",
+                  rules.pages.appendices]]
     .filter(([start]) => start && doc.endMatter.includes(start))
     .sort(([a], [b]) => heads.indexOf(a) - heads.indexOf(b));
   const last = Math.max(...doc.pages.filter((p) => solidLines(p).length)
@@ -978,7 +989,7 @@ function* sizeRoles(doc, r) {
   }
 }
 
-// The text lines of a budgeted part, between its heading and the next part's.
+// The text lines of a part, between its heading and the next part's.
 function partLines(doc, { start, end, next }) {
   return doc.pages.slice(start.page - 1, end).flatMap((p) => p.lines.filter((l) =>
     solid(l) && (p.number > start.page || l.y0 > start.y1)
@@ -1036,7 +1047,7 @@ function checkLeading(doc, r) {
 // In two columns, most lines lie entirely in one half of the page; in one,
 // most do not (heuristic).
 function checkTwoColumn(doc, r) {
-  const body = doc.pages.slice(0, r.bodyPages ?? doc.pages.length)
+  const body = doc.pages.slice(0, r.pages.body ?? doc.pages.length)
     .flatMap((p) => p.lines);
   const mid = doc.pages[0].width / 2;
   const split = body.filter((l) => l.x1 < mid || l.x0 > mid).length;
@@ -1256,22 +1267,22 @@ function checkFrontMatter(doc, r) {
 // (the first appendix or References heading) begins: the CFP places the
 // mandatory appendices after the body, and they do NOT count toward the
 // limit. So the body fits iff that heading starts within the limit, or opens
-// the very next page (the body then used exactly bodyPages full pages) --
+// the very next page (the body then used exactly its limit's full pages) --
 // body text before it on that page means the body ran on. Note that the top
 // of a column is not the top of a page: end matter heading the RIGHT column
 // still leaves a full column of body text beside it.
 function checkPageLimit(doc, r) {
   const end = doc.bodyEnd;
-  if (!end) return r.bodyPages ? [report("page-limit-unknown", { r })] : [];
+  if (!end) return r.pages.body ? [report("page-limit-unknown", { r })] : [];
   const findings = [];
   if (!doc.endMatter.some((l) => REFS_RE.test(l.text))) {
     findings.push(report("page-limit-no-refs", { text: end.text, page: end.page },
                          { page: end.page, bbox: asList(end) }));
   }
   const n = bodyPrecedes(doc, end, true) ? end.page : end.page - 1;
-  if (n < r.minBodyPages) findings.push(report("page-limit-short", { n, r }));
-  const spilled = r.bodyPages && (end.page > r.bodyPages + 1
-    || (end.page === r.bodyPages + 1 && bodyPrecedes(doc, end)));
+  if (n < r.pages.minBody) findings.push(report("page-limit-short", { n, r }));
+  const spilled = r.pages.body && (end.page > r.pages.body + 1
+    || (end.page === r.pages.body + 1 && bodyPrecedes(doc, end)));
   if (spilled) {
     findings.push(report("page-limit-exceeded",
                          { text: end.text, page: end.page, r },
@@ -1280,13 +1291,14 @@ function checkPageLimit(doc, r) {
   return findings;
 }
 
-// Camera-ready: the whole paper, up to its last page with text, must fit in
-// totalPages (a trailing blank page from \cleardoublepage does not count).
+// Final papers: the whole paper, up to its last page with text, must fit in
+// its total page limit (a trailing blank page from \cleardoublepage does not
+// count).
 function checkTotalPages(doc, r) {
-  if (!r.totalPages) return [];
+  if (!r.pages.total) return [];
   const n = Math.max(0, ...doc.pages.filter((p) => solidLines(p).length)
                                      .map((p) => p.number));
-  return n > r.totalPages ? [report("page-limit-total", { n, r })] : [];
+  return n > r.pages.total ? [report("page-limit-total", { n, r })] : [];
 }
 
 // Camera-ready: no page numbers, i.e. no bare number centered below the text
@@ -1323,23 +1335,24 @@ function bodyPrecedes(doc, end, anySize = false) {
       && (anySize || Math.abs(l.size - doc.bodySize) <= BODY_TOL)));
 }
 
-// After the body, the bibliography and the appendices (in either order) must
-// each fit their own page budget, counted from the page each starts on: a
-// part runs over when it continues past that many pages, into the page where
-// the next part (or the paper) ends.
+// After the body, the bibliography, the appendices and the CFP's sections
+// (in any order) must each fit their own page budget, if any, counted from
+// the page each starts on: a part runs over when it continues past that many
+// pages, into the page where the next part (or the paper) ends.
 function checkPartLimits(doc, r) {
-  return doc.parts.filter(({ start, limit, end }) => end - start.page + 1 > limit)
+  return doc.parts.filter(({ start, limit, end }) =>
+    limit && end - start.page + 1 > limit)
     .map(({ start, what, limit, end }) => report("page-limit-part",
       { what, limit, from: start.page, to: end },
       { page: start.page, bbox: asList(start) }));
 }
 
-// The CFP appendices must be present (required -> error, else warning).
+// The CFP's sections must be present (required -> error, else warning).
 function checkRequiredSections(doc, r) {
   const findings = [];
-  for (const [rule, title, pattern, required] of r.sections) {
-    if (!doc.endMatter.some((l) => pattern.test(l.text))) {
-      findings.push(report("section-missing", { rule, title, required }));
+  for (const { id, title, match, required } of sections(r)) {
+    if (!doc.endMatter.some((l) => match.test(l.text))) {
+      findings.push(report("section-missing", { rule: id, title, required }));
     }
   }
   return findings;
@@ -1394,7 +1407,7 @@ export function openDocument(data) {
 }
 
 // Check an already-opened document; returns a JSON-able result.
-export function checkDocument(mupdfDoc, rules = CONFERENCES.usenix27) {
+export function checkDocument(mupdfDoc, rules = CONFERENCES.sec27) {
   let doc;
   try {
     if (mupdfDoc.needsPassword()) throw new Error("the file is password-protected");
@@ -1411,7 +1424,7 @@ export function checkDocument(mupdfDoc, rules = CONFERENCES.usenix27) {
   for (const [, gap] of bodyGaps(doc)) tally(leading, gap);
   // where the References and each present appendix begin, in page order
   const appendix = appendixStart(doc, doc.endMatter, rules);
-  const landmarks = [refs, appendix, ...rules.sections.map(([, , p]) =>
+  const landmarks = [refs, appendix, ...sections(rules).map(({ match: p }) =>
       doc.endMatter.find((l) => p.test(l.text)))]
     .filter(Boolean)
     .map((h) => ({ text: h.text.slice(0, 30), page: h.page, y: h.y0 }))
@@ -1429,7 +1442,7 @@ export function checkDocument(mupdfDoc, rules = CONFERENCES.usenix27) {
       gutter: doc.gutter || null,             // ui: measured vs allowed gutter
       refs_page: refs ? refs.page : null,
       landmarks,                              // References + appendices, by page
-      body_pages_limit: rules.bodyPages,      // ui: "body limit" page caption
+      body_pages_limit: rules.pages.body ?? null, // ui: "body limit" caption
       camera_ready: !!rules.cameraReady,
       block_window: [rules.blockX0, rules.blockY0,   // ui: green overlay
                      rules.blockX0 + rules.blockW, rules.blockY0 + rules.blockH],
@@ -1439,7 +1452,7 @@ export function checkDocument(mupdfDoc, rules = CONFERENCES.usenix27) {
 }
 
 // Convenience one-shot: open, check, clean up.
-export function checkPdf(data, rules = CONFERENCES.usenix27) {
+export function checkPdf(data, rules = CONFERENCES.sec27) {
   let doc = null;
   try {
     doc = openDocument(data);

@@ -1,14 +1,15 @@
 # PDF format compliance checker
 
 Checks a submission PDF against the formatting requirements in a conference's
-Call for Papers, with one profile per conference in `conferences/`:
-
-- `usenix27` (default): [USENIX Security '27](https://www.usenix.org/conference/usenixsecurity27/call-for-papers)
-- `dimva27`: [DIMVA '27](https://www.dimva.org/dimva2027/#cfp) (Springer LNCS template)
+Call for Papers, with one profile per conference in `conferences/`, on its
+template's layout in `templates/` (USENIX, Springer LNCS). The web page and
+the command line offer the newest year of each series there, USENIX Security
+by default, and a series name picks it (`dimva`); the command line also
+takes an earlier year (`sec26`), to check its published proceedings against.
 
 The same code runs for authors and chairs.
 
-- **Browser**: pick the conference (or link to `?conf=dimva27`, and add
+- **Browser**: pick the conference (or link to `?conf=dimva`, and add
   `&mode=camera-ready` for final papers) and drop your
   PDF on the page, or several PDFs for an overview of the batch. Runs fully
   client-side (MuPDF WebAssembly in a Web Worker): the PDF never leaves your
@@ -18,7 +19,7 @@ The same code runs for authors and chairs.
   ```
   node cli.js paper.pdf            # exit 0 = clean, 1 = warnings only, 2 = errors
   node cli.js *.pdf --json         # batch mode, one JSON line per file
-  node cli.js paper.pdf --conf=dimva27
+  node cli.js paper.pdf --conf=dimva
   node cli.js paper.pdf --camera-ready   # the rules for final papers
   ```
 
@@ -27,7 +28,7 @@ The same code runs for authors and chairs.
 
 ## Checks
 
-Layout, against the template:
+Layout, against the template (`templates/`):
 
 - `page-size`, `text-block`: paper size and text block.
 - `font-size`, `font-family`, `leading`: the body text.
@@ -44,14 +45,43 @@ The call for papers, from the conference's profile (`conferences/`):
 - One check per section the call names, e.g. `open-science`.
 - Final papers: `authors` named, `page-numbers` suppressed.
 
+## Adding a conference
+
+A conference's profile, `conferences/<id>.js`, holds what its call for
+papers says, on top of a template's layout (`templates/`) or of its series'
+profile, which holds what the series' years share:
+
+```js
+// conferences/sec27.js
+export default {
+  base: "sec",                  // conferences/sec.js: template "usenix", ...
+  name: "USENIX Security '27",
+  cfp: "https://www.usenix.org/conference/usenixsecurity27/call-for-papers",
+  sections: [
+    { id: "open-science", title: "Open Science", required: true },
+    { id: "ethics", title: "Ethical Considerations", match: /ethic/i },
+  ],
+};
+```
+
+Copy the profile of a year of the same series, or of a conference on the
+same template, to `conferences/<series><yy>.js` and change what the call
+says: nothing else needs a change. `conferences/index.js` documents every
+field (page limits, sections, final papers) and reports a misspelled
+one. A new template (e.g. IEEE) needs its own file in `templates/`, with
+sizes measured on a PDF the template produces, and test cases in
+`tests/unit/<template>/`.
+
 ## Source code organization
 
 ```
 .
 ├── checker.js       checks
-├── conferences/     per-conference policy (thresholds, page limits)
+├── templates/       each template's layout, measured on its output
+├── conferences/     each conference's rules (page limits, sections, ...)
 ├── cli.js           command-line front end
 ├── index.html       web front end (+ ui.js, style.css, worker.js)
 ├── vendor/mupdf/    pinned unmodified MuPDF.js WASM build (AGPL)
-└── tests/           known-good/-bad PDF and LaTeX papers
+└── tests/           made-up LaTeX papers on each template (unit/), and the
+                     published proceedings of earlier years (proceedings/)
 ```

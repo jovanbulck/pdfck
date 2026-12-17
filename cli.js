@@ -5,7 +5,7 @@
 //                     [--camera-ready]
 //
 // --conf picks the conference profile (conferences/index.js; default
-// usenix27); --camera-ready checks against its rules for final papers.
+// sec27); --camera-ready checks against its rules for final papers.
 //
 // Exit code: the worst outcome across all files --
 //   0  every file is fully clean (no findings at all)
@@ -14,16 +14,17 @@
 // Requires Node 18+; no npm install needed (MuPDF is vendored).
 
 import { readFileSync } from "node:fs";
-import { CONFERENCES, checkPdf, formatReport, profileFor } from "./checker.js";
+import { CONFERENCES, checkPdf, conferenceId, formatReport, profileFor }
+  from "./checker.js";
 
 const args = process.argv.slice(2);
 const json = args.includes("--json");
-const conf = (args.find((a) => a.startsWith("--conf=")) || "--conf=usenix27")
+const conf = (args.find((a) => a.startsWith("--conf=")) || "--conf=sec27")
   .slice("--conf=".length);
 const camera = args.includes("--camera-ready");
 const files = args.filter((a) => !a.startsWith("--"));
 
-if (files.length === 0 || !CONFERENCES[conf]) {
+if (files.length === 0 || !conferenceId(conf)) {
   console.error("usage: node cli.js paper.pdf [more.pdf ...] [--json] " +
                 `[--conf=${Object.keys(CONFERENCES).join("|")}] [--camera-ready]`);
   process.exit(2);

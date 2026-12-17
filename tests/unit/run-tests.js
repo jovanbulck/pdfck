@@ -1,23 +1,23 @@
 #!/usr/bin/env node
-// Test runner: checks every PDF in tests/<conf>/pdfs/ against
-// tests/<conf>/expected.json, using the profile in conferences/<conf>.js.
+// Test runner: checks every PDF in <template>/pdfs/ against
+// <template>/expected.json, using the profile of the conference it
+// names.
 //
-//   node tests/run-tests.js
+//   node tests/unit/run-tests.js
 //
 // Exit code 0 when every case matches its expectation. See tests/README.md
 // for how to add a case.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { checkPdf, profileFor } from "../checker.js";
+import { checkPdf, profileFor } from "../../checker.js";
 
 const here = (p) => new URL(p, import.meta.url);
-const confs = readdirSync(here(".")).filter((d) =>
+const dirs = readdirSync(here(".")).filter((d) =>
   existsSync(here(`${d}/expected.json`)));
 const cases = [];
-for (const conf of confs) {
-  const profile = (await import(`../conferences/${conf}.js`)).default;
-  const spec = JSON.parse(readFileSync(here(`${conf}/expected.json`), "utf8"));
-  cases.push(...spec.cases.map((c) => ({ ...c, conf, profile })));
+for (const dir of dirs) {
+  const spec = JSON.parse(readFileSync(here(`${dir}/expected.json`), "utf8"));
+  cases.push(...spec.cases.map((c) => ({ ...c, dir, conf: spec.conf })));
 }
 
 // findings as comparable "level rule" strings
@@ -26,11 +26,13 @@ const got = (result) => result.findings.map((f) => key([f.level, f.rule]));
 
 let failed = 0;
 for (const spec of cases) {
-  const pdf = readFileSync(here(`${spec.conf}/pdfs/${spec.name}.pdf`));
+  const pdf = readFileSync(here(`${spec.dir}/pdfs/${spec.name}.pdf`));
   // the cases are short papers: the short-body warning is off unless a case
-  // sets it through "rules", which override the profile
-  const base = spec.cameraReady ? profileFor(spec.conf, true) : spec.profile;
-  const rules = { ...base, minBodyPages: 0, ...spec.rules };
+  // sets it through "rules", which override the profile (and its page
+  // limits, one by one)
+  const base = profileFor(spec.conf, !!spec.cameraReady);
+  const rules = { ...base, ...spec.rules,
+                  pages: { ...base.pages, minBody: 0, ...spec.rules?.pages } };
   const result = checkPdf(pdf, rules);
   const problems = [];
 
@@ -65,10 +67,10 @@ for (const spec of cases) {
 
   const mode = spec.cameraReady ? " [camera-ready]" : "";
   if (problems.length === 0) {
-    console.log(`PASS ${spec.conf}/${spec.name}${mode}  (${spec.purpose})`);
+    console.log(`PASS ${spec.dir}/${spec.name}${mode}  (${spec.purpose})`);
   } else {
     failed++;
-    console.log(`FAIL ${spec.conf}/${spec.name}${mode}  (${spec.purpose})`);
+    console.log(`FAIL ${spec.dir}/${spec.name}${mode}  (${spec.purpose})`);
     for (const p of problems) console.log(`     ${p}`);
     for (const f of result.findings) {
       console.log(`     reported: ${f.level} [${f.rule}] ${f.message}`);

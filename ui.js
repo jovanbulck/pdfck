@@ -7,7 +7,8 @@
 // index.html), so a version bump reaches past the browser's cache.
 const V = new URL(import.meta.url).search;
 const { VERSION } = await import(`./version.js${V}`);
-const { default: CONFERENCES } = await import(`./conferences/index.js${V}`);
+const { default: CONFERENCES, conferenceId } =
+  await import(`./conferences/index.js${V}`);
 
 const $ = (id) => document.getElementById(id);
 
@@ -79,8 +80,8 @@ startWorker().then(
 // --- the conference: ?conf=<id>, else the first profile ---------------------
 
 const params = new URLSearchParams(location.search);
-let conf = params.get("conf");
-if (!CONFERENCES[conf]) conf = Object.keys(CONFERENCES)[0];
+let conf = conferenceId(params.get("conf"));
+if (!CONFERENCES[conf]) conf = Object.keys(CONFERENCES)[0];  // an offered one
 // the rules for submissions, or (?mode=camera-ready) for final papers
 let camera = params.get("mode") === "camera-ready";
 document.querySelector(`input[name="mode"][value="${
