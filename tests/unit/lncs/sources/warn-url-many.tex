@@ -1,0 +1,109 @@
+% =============================================================================
+% warn-url-many -- long \url{}s that LaTeX cannot break, on most pages.
+%
+% \url breaks only at slashes and dots: a long hyphenated path segment
+% overruns its line on nearly every page. Many pages overflow, but URL
+% overruns fit no more text, so they never add up to a systematic
+% enlargement of the text block.
+%
+% Expected checker outcome: PASS with warnings [url] only.
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+\usepackage{url}
+
+\begin{document}
+\title{A Submission With Many Long URLs}
+\titlerunning{A Submission With Many Long URLs}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution(s)}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Part 1}
+\lipsum[2-3]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[4]
+
+\section{Part 2}
+\lipsum[5-6]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[7]
+
+\section{Part 3}
+\lipsum[8-9]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[10]
+
+\section{Part 4}
+\lipsum[11-12]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[13]
+
+\section{Part 5}
+\lipsum[14-15]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[16]
+
+\section{Part 6}
+\lipsum[17-18]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[19]
+
+\section{Part 7}
+\lipsum[20-21]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[22]
+
+\section{Part 8}
+\lipsum[23-24]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[25]
+
+\section{Part 9}
+\lipsum[26-27]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[28]
+
+\section{Part 10}
+\lipsum[29-30]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[31]
+
+\section{Part 11}
+\lipsum[32-33]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[34]
+
+\section{Part 12}
+\lipsum[35-36]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[37]
+
+\section{Part 13}
+\lipsum[38-39]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[40]
+
+\section{Part 14}
+\lipsum[41-42]
+The data set is at \url{https://www.usenix.org/conference/usenixsecurity27/presentation/an-extremely-long-hyphenated-presentation-slug-for-testing} for anyone to inspect.
+\lipsum[43]
+
+\begin{thebibliography}{8}
+\bibitem{esx} Waldspurger, C.A.: Memory resource management in VMware ESX
+  server. In: OSDI (2002)
+\end{thebibliography}
+
+\appendix
+\section{Additional Results}
+\lipsum[23-24]
+\end{document}

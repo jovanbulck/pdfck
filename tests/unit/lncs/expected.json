@@ -163,6 +163,10 @@
       "purpose": "one table wider than the block: an honest slip",
       "ok": false, "findings": [["warning", "text-block"]] },
 
+    { "name": "warn-url-many",
+      "purpose": "unbreakable \\url path segments on most pages: URL slips, never a systematic enlargement",
+      "ok": false, "findings": [["warning", "url"], ["warning", "url"], ["warning", "url"], ["warning", "url"], ["warning", "url"], ["warning", "url"], ["warning", "url"], ["warning", "url"]] },
+
     { "name": "warn-raised-table",
       "purpose": "a top table pulled 6 mm up by \\vspace*: its caption is no running head",
       "ok": false, "findings": [["warning", "text-block"]] },

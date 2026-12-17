@@ -60,6 +60,9 @@ const COLUMN_LINE_FRAC = 0.35; // a column's line fills this much of the block
 const PAGE_NUMBER_TOL = 12;  // how far off center a page number may sit (pt)
 const OVERFULL_MAX = 3;      // overfull prose lines a page may have (see
                              // overfullTol)
+const URL_SLACK = 0.6;        // a URL may end this far (em) past the edge: one
+                             // typewriter character, whose box a "." or "/"
+                             // barely inks
 const ASCENT = 0.8;          // ink reaches this far above the baseline (em)
 const DESCENT = 0.25;        // and this far below it
 const FLOAT_GAP = 15;        // \textfloatsep sets floats off by more than this
@@ -67,6 +70,14 @@ const MERGE_GAP = 16;        // fragments this close share a visual row (the
                              // template's column gutter is ~21 pt)
 
 const BOLD_RE = /bold|medi|heavy|black/i; // Nimbus bold = "-Medi"
+// typewriter fonts, as \url and \texttt set them: Courier/Nimbus Mono
+// ("NimbusMonL", "NimbusMonoPS"), Computer Modern (CMTT, cm-super SFTT),
+// Latin Modern, and the like
+const MONO_RE = /mono|monl|courier|cmtt|sftt|lmtt|txtt|typewriter|inconsolata/i;
+// a word that names a URL: a scheme or "www." in any type, or a host or path
+// set in typewriter type (where "and/or" is no URL)
+const URL_SCHEME_RE = /^\W*([a-z][\w+.-]*:\/\/|www\.)/i;
+const URL_PATH_RE = /[\w~-]\/[\w~.-]|\w\.[a-z]{2,}\//i;
 // the CFP mandates these appendix titles verbatim ("this appendix must have
 // exactly this title"), optionally numbered or lettered by \appendix
 const REFS_RE = /^\s*(\d{1,2}|[A-Za-z])?[.\s]*(references|bibliography)\s*$/i;
@@ -145,6 +156,22 @@ const MESSAGES = {
       `page ${page}: text spans ${(w / IN).toFixed(2)}" x ` +
       `${(h / IN).toFixed(2)}", exceeding the ${blockStr(r)} text block ` +
       `(+${num(r.bearingTol)}-${num(r.overhangTol)} pt for ink)`,
+  },
+
+  // a URL LaTeX could not break pushes its line past the edge: a slip that
+  // fits no more text, kept apart from text-block so it never adds up to a
+  // systematic enlargement
+  "url-overflow": {
+    rule: "url",
+    level: "warning",
+    text: ({ page, n, text, out, gutter }) =>
+      `page ${page}: ${n === 1 ? "a URL runs" : `URLs on ${n} lines run`} ` +
+      `up to ${out.toFixed(0)} pt ` +
+      (gutter ? "past the left column, across the gutter over the right one "
+              : "into the margin ") +
+      `("${text.slice(0, 40)}"); LaTeX could not break ` +
+      `${n === 1 ? "it" : "them"} -- \\usepackage{xurl} lets \\url break ` +
+      "anywhere",
   },
 
   "text-block-graphics": {
@@ -501,6 +528,7 @@ function extractText(page, pageno) {
       size, font: mode(cur.fonts),
       nfonts: cur.fonts.size,  // 1 = uniformly styled row (see isHeading)
       chars: cur.text.replace(/\s/g, "").length,
+      words: cur.words,        // [{text, x1, mono}], left to right
     };
     for (const [size, count] of cur.sizes) tally(sizes, size, count);
     for (const [font, count] of cur.fonts) tally(fonts, font, count);
@@ -521,13 +549,17 @@ function extractText(page, pageno) {
     beginTextBlock() { prev = null; },     // gaps are measured within a block
     beginLine() { cur = { text: "", x0: Infinity, y0: Infinity, x1: -Infinity,
                           y1: -Infinity, sizes: new Map(), fonts: new Map(),
-                          baselines: new Map(), lefts: [] }; },
+                          baselines: new Map(), lefts: [], words: [],
+                          word: null }; },
     onChar(char, origin, font, size, quad) {
       const fontName = cur && char.trim() !== "" ? font.getName() : null;
       font.destroy();
       if (!cur) return;
       cur.text += char;
-      if (char.trim() === "") return;      // whitespace has no geometry to keep
+      if (char.trim() === "") {            // whitespace has no geometry to keep
+        cur.word = null;
+        return;
+      }
       tally(cur.sizes, Math.round(size * 10) / 10);
       tally(cur.fonts, fontName);
       tally(cur.baselines, Math.round(origin[1] * 10) / 10);
@@ -539,6 +571,15 @@ function extractText(page, pageno) {
       cur.y0 = Math.min(cur.y0, Math.max(uly, ury, origin[1] - ASCENT * size));
       cur.x1 = Math.max(cur.x1, urx, lrx);
       cur.y1 = Math.max(cur.y1, Math.min(lly, lry, origin[1] + DESCENT * size));
+      // a word is typewriter if its first glyph is (a URL's trailing comma
+      // is not)
+      if (!cur.word) {
+        cur.word = { text: "", x1: -Infinity,
+                     mono: MONO_RE.test(fontName) };
+        cur.words.push(cur.word);
+      }
+      cur.word.text += char;
+      cur.word.x1 = Math.max(cur.word.x1, urx, lrx);
     },
     endLine: finishLine,
     endTextBlock: finishLine,
@@ -565,6 +606,7 @@ function mergeRows(lines, width) {
              && !(last.x1 < width / 2 && line.x0 > width / 2)  // the gutter
              && Math.abs(line.size - last.size) <= 0.3 && line.font === last.font) {
       last.text += " " + line.text;
+      last.words = last.words.concat(line.words);
       if (line.chars > last.chars) { // the longer fragment sets size and font
         last.size = line.size;
         last.font = line.font;
@@ -869,6 +911,49 @@ function checkPageSize(doc, r) {
     { page: bad[0].number })];
 }
 
+// The word with which `line` runs past `edge`, if that word is (part of) a
+// URL. LaTeX breaks \url only at its slashes and dots, and \texttt not at
+// all, so one long URL overruns the line it ends up on: an honest slip that
+// gains no room. A URL that \url broke at the end of the line above carries
+// on here as a typewriter word with neither scheme nor slash.
+function urlOverrun(page, line, edge) {
+  const words = line.words || [];
+  const word = words.find((w) => w.x1 > edge);
+  if (!word) return null;
+  const url = (w) => URL_SCHEME_RE.test(w.text)
+                     || (w.mono && URL_PATH_RE.test(w.text));
+  if (url(word)) return word;
+  if (!word.mono || word !== words[0]) return null;
+  const above = page.lines.find((a) => a.baseline < line.baseline
+    && line.baseline - a.baseline < 1.5 * line.size
+    && a.x0 < line.x1 && a.x1 > line.x0);
+  const last = above?.words?.at(-1);
+  return last && last.mono && url(last) ? word : null;
+}
+
+// Lines that overrun the right margin only by a URL, or in two columns run
+// across the gutter into the right column, where they print over its text (a
+// few points into the gutter show no more than they do in the margin, and the
+// template's own bibliography has one): [{line, word, out, gutter}], with
+// `out` measured from the block's or the left column's edge.
+function urlOverruns(doc, p, r, edges) {
+  const { x, y } = doc.window;
+  const found = [];
+  for (const l of solidLines(p)) {
+    if (l.x0 < x.lo || l.y0 < y.lo || l.y1 > y.hi) continue;
+    let word = l.x1 > x.hi && urlOverrun(p, l, x.hi);
+    if (word) {
+      found.push({ line: l, word, out: l.x1 - (r.blockX0 + r.blockW),
+                   gutter: false });
+      continue;
+    }
+    if (!edges || l.x0 > p.width / 2) continue;
+    word = l.x1 > edges.start && urlOverrun(p, l, edges.start);
+    if (word) found.push({ line: l, word, out: l.x1 - edges.end, gutter: true });
+  }
+  return found;
+}
+
 // Text must fit the block window placed once per document. A few isolated
 // overflows (a wide table, a long code line, a bleeding figure) are honest
 // mistakes and warn; overflow on many pages is a systematic block enlargement
@@ -879,7 +964,10 @@ function checkTextBlock(doc, r) {
   // widespread it is across the document
   const pages = [];
   for (const p of doc.pages) {
-    const pl = solidLines(p);
+    // a line only a URL pushes past the right edge is no enlarged block:
+    // checkUrls reports it on its own
+    const urls = new Set(urlOverruns(doc, p, r, null).map((u) => u.line));
+    const pl = solidLines(p).filter((l) => !urls.has(l));
     let wide = pl.filter((l) => l.x0 < x.lo || l.x1 > x.hi);
     // a few prose lines a word or list label past the edge: overfull \hboxes
     if (wide.length <= OVERFULL_MAX && wide.every((l) =>
@@ -915,7 +1003,8 @@ function checkTextBlock(doc, r) {
           out: i.out, wide: i.wide.length, tall: i.tall.length, systematic, r },
         { page: i.p.number, bbox: asList(box) }));
     } else {
-      const box = contentBBox(i.p);
+      const box = i.p.gfx.reduce((b, g) => union(b, g),
+                                 i.pl.reduce((b, l) => union(b, l), null));
       if (!box) continue;
       const w = box.x1 - box.x0, h = box.y1 - box.y0;
       if (w > r.blockW + r.graphicsTol || h > r.blockH + r.graphicsTol) {
@@ -923,6 +1012,28 @@ function checkTextBlock(doc, r) {
           { page: i.p.number, w, h, r }, { page: i.p.number, bbox: asList(box) }));
       }
     }
+  }
+  return findings;
+}
+
+// URLs too long for their line: LaTeX lets them run into the margin (or, in
+// two columns, the gutter). One per page is reported, as a warning however
+// many pages have one: an overrunning URL is a slip, and fits no more text.
+function checkUrls(doc, r) {
+  const edges = r.columns === 2 ? columnEdges(doc) : null;
+  const findings = [];
+  for (const p of doc.pages) {
+    const urls = urlOverruns(doc, p, r,
+                             edges?.n >= MIN_COLUMN_LINES ? edges : null)
+      .filter((u) => u.gutter
+                     || u.out > r.overhangTol + URL_SLACK * u.line.size);
+    if (!urls.length) continue;
+    const worst = urls.reduce((a, b) => (b.out > a.out ? b : a));
+    findings.push(report("url-overflow",
+      { page: p.number, n: urls.length, text: worst.word.text, out: worst.out,
+        gutter: worst.gutter },
+      { page: p.number,
+        bbox: asList(urls.reduce((b, u) => union(b, u.line), null)) }));
   }
   return findings;
 }
@@ -1088,8 +1199,10 @@ function checkPageOne(doc, edges) {
   if (!head) return [];         // nothing delimits the title block
   const spans = (x0, x1) => x0 < edges.end - COLUMN_EDGE_TOL
                          && x1 > edges.start + COLUMN_EDGE_TOL;
+  // (a URL overrunning the left column is no stretched text: checkUrls)
   const line = p1.lines.filter((l) => solid(l) && l.y0 >= head.y0
-                                   && spans(l.x0, l.x1))
+                                   && spans(l.x0, l.x1)
+                                   && !urlOverrun(p1, l, edges.end + COLUMN_EDGE_TOL))
                        .sort((a, b) => (b.x1 - b.x0) - (a.x1 - a.x0))[0];
   const gfx = p1.gfx.find((g) => g.y0 >= head.y0 && spans(g.x0, g.x1));
   if (!line && !gfx) return [];
@@ -1127,15 +1240,17 @@ function checkColumnSep(doc, r) {
   }
   // reaching ACROSS the gutter means reaching into both columns: a line that
   // merely overruns its own column pokes into the gutter and no further
-  const across = (l) => l.x0 < edges.end - COLUMN_EDGE_TOL
-                      && l.x1 > edges.start + COLUMN_EDGE_TOL;
+  const across = (p, l) => l.x0 < edges.end - COLUMN_EDGE_TOL
+                         && l.x1 > edges.start + COLUMN_EDGE_TOL
+                         && !urlOverrun(p, l, edges.end + COLUMN_EDGE_TOL);
   findings.push(...checkPageOne(doc, edges));
   const wide = [];
   for (const p of doc.pages) {
     if (p.number > doc.bodyEndPage) continue;
     const lines = solidLines(p);
     if (lines.length >= MIN_COLUMN_LINES
-        && lines.filter(across).length > lines.length * GUTTER_SHARE) {
+        && lines.filter((l) => across(p, l)).length
+           > lines.length * GUTTER_SHARE) {
       wide.push(p.number);
     }
   }
@@ -1391,7 +1506,7 @@ function checkMetadata(doc, r) {
   return blinded ? [] : [report("metadata", { author })];
 }
 
-const CHECKS = [checkPageSize, checkTextBlock, checkFont, checkSizes,
+const CHECKS = [checkPageSize, checkTextBlock, checkUrls, checkFont, checkSizes,
                 checkLeading, checkTwoColumn, checkColumnSep,
                 checkHeadingSpace, checkFrontMatter, checkPageLimit,
                 checkPartLimits, checkTotalPages, checkPageNumbers,

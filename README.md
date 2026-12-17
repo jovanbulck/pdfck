@@ -31,6 +31,7 @@ The same code runs for authors and chairs.
 Layout, against the template (`templates/`):
 
 - `page-size`, `text-block`: paper size and text block.
+- `url`: unbreakable URLs running into the margin or across the gutter.
 - `font-size`, `font-family`, `leading`: the body text.
 - `abstract-size`, `caption-size`, `heading-size`, `paragraph-size`,
   `refs-size`: the other text sizes.

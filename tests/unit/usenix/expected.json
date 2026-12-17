@@ -114,6 +114,14 @@
       "purpose": "honest overfull \\texttt line pokes a few pt into the margin",
       "ok": false, "findings": [["warning", "text-block"]] },
 
+    { "name": "warn-url-gutter",
+      "purpose": "a \\texttt URL on page 1 runs across the gutter: no stretched text below the title",
+      "ok": false, "findings": [["warning", "url"]] },
+
+    { "name": "warn-url-many",
+      "purpose": "unbreakable \\url path segments on every page: URL slips, never a systematic enlargement",
+      "ok": false, "findings": [["warning", "url"], ["warning", "url"], ["warning", "url"], ["warning", "url"], ["warning", "url"], ["warning", "url"]] },
+
     { "name": "bad-a4-paper",
       "purpose": "A4 instead of U.S. letter",
       "ok": false, "must": [["error", "page-size"]] },
