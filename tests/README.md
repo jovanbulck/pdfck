@@ -59,7 +59,7 @@ proceedings/check.sh volume.pdf sec26 out
 
 checks every paper of a proceedings volume in camera-ready mode, against
 that year's rules (`conferences/sec26.js`): it splits the volume with
-`proceedings/split-<template>.sh` (needs qpdf, jq, perl)
+`proceedings/split-<template>.sh` (needs qpdf, jq, perl; pdftotext for LNCS)
 and writes `out/findings.txt`. CI runs it on each volume below and diffs
 the findings against its `proceedings/<volume>.expected`. The volumes are
 not in this repository: CI downloads them from release assets of the private repository
@@ -68,3 +68,4 @@ read that repository), on pushes only. To run the checks locally, get the
 volumes from their publishers:
 
 - USENIX Security '26: the [full proceedings](https://www.usenix.org/sites/default/files/sec26_full_proceedings.pdf) (open access)
+- DIMVA 2025: Springer LNCS, [Part I](https://link.springer.com/book/10.1007/978-3-031-97620-9) and [Part II](https://link.springer.com/book/10.1007/978-3-031-97623-0) (copyrighted; never commit them, nor text from them)

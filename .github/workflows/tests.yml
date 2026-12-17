@@ -97,3 +97,30 @@ jobs:
             */findings.txt
       - run: diff tests/proceedings/sec26.expected sec26/findings.txt
 
+  # The same for DIMVA '25 (Springer LNCS, two volumes), fetched the same
+  # way. The volumes are copyrighted: logs show findings, never the papers'
+  # text, and the reports (which quote it) are not uploaded.
+  lncs-proceedings:
+    name: checker vs DIMVA '25 proceedings
+    if: github.repository == 'jovanbulck/pdfck' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          sudo apt-get install -y --no-install-recommends qpdf poppler-utils
+      - run: |
+          gh release download proceedings --repo jovanbulck/pdfck-data \
+            --pattern 'dimva25-?.pdf'
+          sha256sum -c <<EOF
+          8fa382419255a142a22aa1ec0273a14467d6df7670bfcd0df30e9fba2b237b62  dimva25-1.pdf
+          23efe208b7b61946985f89f6d019b81ca37425bf329f6a9d7b347beb7127df33  dimva25-2.pdf
+          EOF
+        env:
+          GH_TOKEN: ${{ secrets.PROCEEDINGS_TOKEN }}
+      - run: tests/proceedings/check.sh dimva25-1.pdf dimva25 dimva25-1
+      - run: tests/proceedings/check.sh dimva25-2.pdf dimva25 dimva25-2
+      - run: diff tests/proceedings/dimva25-1.expected dimva25-1/findings.txt
+      - run: diff tests/proceedings/dimva25-2.expected dimva25-2/findings.txt

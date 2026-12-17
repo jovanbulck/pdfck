@@ -369,12 +369,13 @@ const MESSAGES = {
       `; is this the complete ${r.anonymous ? "submission" : "paper"}?`,
   },
 
-  // camera-ready (and posters): the whole paper has a page limit
+  // the whole paper has a page limit (final papers, posters, some CFPs)
   "page-limit-total": {
     rule: "page-limit",
     level: "error",
     text: ({ n, r }) =>
-      `the paper has ${n} pages; ${r.isPoster ? "posters" : "final papers"} ` +
+      `the paper has ${n} pages; ` +
+      `${r.isPoster ? "posters" : r.cameraReady ? "final papers" : "papers"} ` +
       `may have at most ${r.pages.total}, including the bibliography and ` +
       "appendices",
   },
@@ -1438,9 +1439,10 @@ function checkPageLimit(doc, r) {
   return findings;
 }
 
-// Final papers (and posters): the whole paper, up to its last page with
-// text, must fit in its total page limit (a trailing blank page from
-// \cleardoublepage does not count), and a poster fill at least its minimum.
+// Final papers, posters (and some CFPs): the whole paper, up to its last
+// page with text, must fit in its total page limit (a trailing blank page
+// from \cleardoublepage does not count), and a poster fill at least its
+// minimum.
 function checkTotalPages(doc, r) {
   if (!r.pages.total) return [];
   const n = Math.max(0, ...doc.pages.filter((p) => solidLines(p).length)

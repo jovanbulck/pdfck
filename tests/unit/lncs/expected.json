@@ -35,6 +35,11 @@
       "ok": true, "findings": [],
       "rules": { "pages": { "minBody": 9 } } },
 
+    { "name": "good-full-length",
+      "purpose": "the same where the CFP limits the paper to 20 pages in all",
+      "ok": false, "findings": [["error", "page-limit"]],
+      "rules": { "pages": { "total": 20 } } },
+
     { "name": "good-appendix-before-refs",
       "purpose": "appendices before the bibliography: each part keeps its own budget",
       "ok": true, "findings": [] },
