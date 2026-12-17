@@ -121,6 +121,13 @@
       "<code>http://localhost:8000/</code>.</p>";
   }
 </script>
-<script type="module" src="ui.js"></script>
+<script type="module">
+  // The version chain starts here. This page is revalidated on every reload
+  // and version.js is fetched fresh, so the stylesheet and every module load
+  // at ?v=<VERSION> URLs that a version bump changes: no stale cached copies.
+  const { VERSION } = await import(`./version.js?t=${Date.now()}`);
+  document.querySelector('link[rel="stylesheet"]').href = `style.css?v=${VERSION}`;
+  await import(`./ui.js?v=${VERSION}`);
+</script>
 </body>
 </html>

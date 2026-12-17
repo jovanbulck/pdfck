@@ -14,8 +14,13 @@
 // by MuPDF. A box is {x0, y0, x1, y1} with (x0, y0) the top-left corner.
 import * as mupdf from "./vendor/mupdf/mupdf.js";
 
-import { VERSION } from "./version.js";
-import CONFERENCES, { profileFor } from "./conferences/index.js";
+// in the browser, modules are imported at the ?v=<version> URL this one was
+// loaded at (see worker.js), so a version bump reaches past the cache; under
+// Node the query is empty
+const V = new URL(import.meta.url).search;
+const { VERSION } = await import(`./version.js${V}`);
+const { default: CONFERENCES, profileFor } =
+  await import(`./conferences/index.js${V}`);
 export { VERSION, CONFERENCES, profileFor };
 export const IN = 72.0; // PDF points per inch
 

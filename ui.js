@@ -3,8 +3,11 @@
 // geometry from the checker is in PDF points with a top-left origin, so
 // drawing on a canvas is a plain multiplication by the render scale.
 
-import { VERSION } from "./version.js";
-import CONFERENCES from "./conferences/index.js";
+// Modules are imported at the ?v=<version> URL this one was loaded at (see
+// index.html), so a version bump reaches past the browser's cache.
+const V = new URL(import.meta.url).search;
+const { VERSION } = await import(`./version.js${V}`);
+const { default: CONFERENCES } = await import(`./conferences/index.js${V}`);
 
 const $ = (id) => document.getElementById(id);
 

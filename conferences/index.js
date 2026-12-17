@@ -1,6 +1,8 @@
 // The conference profiles, by id; the first is the default.
-import usenix27 from "./usenix27.js";
-import dimva27 from "./dimva27.js";
+// (imported at this module's ?v=<version> URL, see checker.js)
+const V = new URL(import.meta.url).search;
+const { default: usenix27 } = await import(`./usenix27.js${V}`);
+const { default: dimva27 } = await import(`./dimva27.js${V}`);
 
 const CONFERENCES = Object.freeze({ usenix27, dimva27 });
 export default CONFERENCES;
