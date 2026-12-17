@@ -471,7 +471,8 @@ function show(r, fileName) {
   $("hint").hidden = r.findings.length === 0;
 
   const messages = r.findings.map((f) => `${f.level.toUpperCase()} [${f.rule}] ${f.message}`);
-  report = [`${rulesName()} format checker v${r.version}: ${fileName}`,
+  report = [`${rulesName()}${r.stats.poster ? " poster" : ""} format ` +
+            `checker v${r.version}: ${fileName}`,
             `${errors ? "ERROR" : warnings ? "WARNING" : "PASS"}: ${stats}`,
             ...messages].join("\n");
 

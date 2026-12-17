@@ -22,6 +22,7 @@
 //                 references  the bibliography, on its own
 //                 appendices  the appendices, on their own
 //                 total       everything, references and appendices included
+//                 minTotal    fewer pages in all warn
 //   sections    the sections the call names, after the body, each
 //                 { id, title, match?, required? }:
 //                 id        required: any short name for this section's
@@ -34,6 +35,8 @@
 //                 badges: true        page 1's top margin may hold badges
 //                 notice: true        small print may sit below page 1's
 //                                     block (a publisher's notice)
+//   poster      poster papers, known by their title: { match } and fields
+//                 that replace the above
 // A layout field of the template may be overridden too.
 const V = new URL(import.meta.url).search;
 const load = async (path) => (await import(`../${path}.js${V}`)).default;
@@ -65,9 +68,10 @@ async function ids() {
 const TEMPLATES = { usenix: await load("templates/usenix"),
                     lncs: await load("templates/lncs") };
 const RULES = ["template", "base", "name", "cfp", "anonymous", "pages",
-               "sections", "camera"];
-const MODES = ["pageNumbers", "badges", "notice"];
-const PAGES = ["body", "minBody", "references", "appendices", "total"];
+               "sections", "camera", "poster"];
+const MODES = ["pageNumbers", "badges", "notice", "match"];
+const PAGES = ["body", "minBody", "references", "appendices", "total",
+               "minTotal"];
 const SECTION = ["id", "title", "match", "required"];
 
 // a profile with its template's or series' fields, checked for typos
@@ -76,7 +80,7 @@ async function build(id) {
   const known = new Set([...RULES, ...MODES,
                          ...Object.keys(TEMPLATES.usenix),
                          ...Object.keys(TEMPLATES.lncs)]);
-  for (const fields of [own, own.camera]) {
+  for (const fields of [own, own.camera, own.poster]) {
     for (const key of Object.keys(fields || {})) {
       if (!known.has(key)) throw new Error(`${id}: unknown field '${key}'`);
     }

@@ -68,10 +68,10 @@ export default {
 Copy the profile of a year of the same series, or of a conference on the
 same template, to `conferences/<series><yy>.js` and change what the call
 says: nothing else needs a change. `conferences/index.js` documents every
-field (page limits, sections, final papers) and reports a misspelled
-one. A new template (e.g. IEEE) needs its own file in `templates/`, with
-sizes measured on a PDF the template produces, and test cases in
-`tests/unit/<template>/`.
+field (page limits, sections, final papers, posters) and reports a
+misspelled one. A new template (e.g. IEEE) needs its own file in
+`templates/`, with sizes measured on a PDF the template produces, and test
+cases in `tests/unit/<template>/`.
 
 ## Source code organization
 

@@ -1,0 +1,63 @@
+% =============================================================================
+% warn-poster-too-short -- a poster paper under 4 pages.
+%
+% The compliant poster with most of its text, its figure, table and
+% appendix cut: 3 pages in all, where posters should have at least 4.
+%
+% Expected checker outcome: WARNING [page-limit] (the 4-page minimum).
+% =============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{lipsum}
+
+\begin{document}
+\title{Poster: A Poster Paper under Four Pages}
+\titlerunning{Poster: A Poster Paper under Four Pages}
+\author{Alice Example\orcidID{0000-0002-1825-0097} \and Bob Example}
+\authorrunning{Alice Example}
+\institute{Example University, Example City, Country\\ \email{alice@example.edu}}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-6]
+\keywords{First keyword \and Second keyword \and Third keyword.}
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2]
+
+\subsection{Contributions}
+\lipsum[6-7]
+\begin{enumerate}
+\item A first contribution, stated in one line.
+\item A second contribution, stated in one line.
+\end{enumerate}
+
+\section{Design}
+\lipsum[8]
+\subsubsection{A run-in subsubsection.}
+\lipsum[10]
+\paragraph{A run-in paragraph.}
+\lipsum[12]
+
+\section{Evaluation}
+\lipsum[14]
+\lipsum[17]
+
+\section{Conclusion}
+\lipsum[21-22]
+\begin{credits}
+\subsubsection{\ackname} This work was funded by an example grant.
+\end{credits}
+
+\begin{thebibliography}{8}
+\bibitem{esx} Waldspurger, C.A.: Memory resource management in VMware ESX
+  server. In: OSDI (2002)
+\bibitem{lncs} Author, F., Author, S.: Title of a proceedings paper. In:
+  Editor, F., Editor, S. (eds.) Conference 2016, LNCS, vol.~9999, pp. 1--13.
+  Springer, Heidelberg (2016)
+\end{thebibliography}
+
+\end{document}

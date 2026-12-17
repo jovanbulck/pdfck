@@ -311,6 +311,23 @@
       "ok": false, "findings": [["warning", "text-block"]],
       "cameraReady": true },
 
+    { "name": "good-poster",
+      "purpose": "a 6-page poster paper, titled 'Poster: ...', its authors named",
+      "ok": true, "findings": [] },
+
+    { "name": "good-poster",
+      "purpose": "the same poster paper in camera-ready mode",
+      "ok": true, "findings": [],
+      "cameraReady": true },
+
+    { "name": "bad-poster-too-long",
+      "purpose": "an 8-page poster paper: posters have at most 6 pages in all",
+      "ok": false, "findings": [["error", "page-limit"]] },
+
+    { "name": "warn-poster-too-short",
+      "purpose": "a 3-page poster paper: posters should have at least 4",
+      "ok": false, "findings": [["warning", "page-limit"]] },
+
     { "name": "bad-camera-ready-body-too-long",
       "purpose": "final paper whose body runs onto page 19: the CFP limits still apply",
       "ok": false, "findings": [["error", "page-limit"]],

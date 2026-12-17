@@ -320,10 +320,11 @@ const MESSAGES = {
   "authors": {
     rule: "authors",
     level: "error",
-    text: ({ text }) =>
+    text: ({ text, r }) =>
       (text ? `the author block ("${text.slice(0, 40)}") looks anonymized`
             : "page 1 has no author block") +
-      "; final papers name the authors and their affiliations",
+      `; ${r.isPoster ? "posters" : "final papers"} name the authors and ` +
+      "their affiliations",
   },
 
   // contact details beside an otherwise anonymized author block
@@ -368,13 +369,22 @@ const MESSAGES = {
       `; is this the complete ${r.anonymous ? "submission" : "paper"}?`,
   },
 
-  // camera-ready: the whole paper has a page limit
+  // camera-ready (and posters): the whole paper has a page limit
   "page-limit-total": {
     rule: "page-limit",
     level: "error",
     text: ({ n, r }) =>
-      `the paper has ${n} pages; final papers may have at most ` +
-      `${r.pages.total}, including the bibliography and appendices`,
+      `the paper has ${n} pages; ${r.isPoster ? "posters" : "final papers"} ` +
+      `may have at most ${r.pages.total}, including the bibliography and ` +
+      "appendices",
+  },
+
+  "page-limit-total-short": {
+    rule: "page-limit",
+    level: "warning",
+    text: ({ n, r }) =>
+      `the poster has only ${n} page(s); posters should have at least ` +
+      `${r.pages.minTotal}, including the bibliography and appendices`,
   },
 
   "page-numbers": {
@@ -1339,11 +1349,18 @@ function checkHeadingSpace(doc, r) {
 //   front-matter -- the body does not start too high (front matter reserves
 //                   its space); an empty or anonymized author block is fine.
 //   anonymity    -- IF the author block names people, it should look blinded.
-function checkFrontMatter(doc, r) {
+// The title: page 1's title-sized lines in its upper half, top down.
+function titleLines(doc, r) {
   const p1 = doc.pages[0];
   const [tmin, tmax] = r.titlePt;
-  const title = p1.lines.filter((l) => l.size >= tmin && l.size <= tmax
-                                    && l.y0 < p1.height / 2);
+  return p1.lines.filter((l) => l.size >= tmin && l.size <= tmax
+                             && l.y0 < p1.height / 2)
+    .sort((a, b) => a.y0 - b.y0);
+}
+
+function checkFrontMatter(doc, r) {
+  const p1 = doc.pages[0];
+  const title = titleLines(doc, r);
   if (!title.length) return [];
   const findings = [];
   const titleBottom = Math.max(...title.map((l) => l.y1));
@@ -1375,7 +1392,7 @@ function checkFrontMatter(doc, r) {
     // author block ends, so it can be told apart)
     const shown = block.find(blinded);
     if (abstract && (shown || !block.length)) {
-      findings.push(report("authors", { text: shown?.text },
+      findings.push(report("authors", { text: shown?.text, r },
                            { page: 1, bbox: asList(shown || title.at(-1)) }));
     }
   } else if (block.length && !block.some(blinded)) {
@@ -1421,14 +1438,16 @@ function checkPageLimit(doc, r) {
   return findings;
 }
 
-// Final papers: the whole paper, up to its last page with text, must fit in
-// its total page limit (a trailing blank page from \cleardoublepage does not
-// count).
+// Final papers (and posters): the whole paper, up to its last page with
+// text, must fit in its total page limit (a trailing blank page from
+// \cleardoublepage does not count), and a poster fill at least its minimum.
 function checkTotalPages(doc, r) {
   if (!r.pages.total) return [];
   const n = Math.max(0, ...doc.pages.filter((p) => solidLines(p).length)
                                      .map((p) => p.number));
-  return n > r.pages.total ? [report("page-limit-total", { n, r })] : [];
+  if (n > r.pages.total) return [report("page-limit-total", { n, r })];
+  return n < r.pages.minTotal ? [report("page-limit-total-short", { n, r })]
+                             : [];
 }
 
 // Camera-ready: no page numbers, i.e. no bare number centered below the text
@@ -1542,6 +1561,11 @@ export function checkDocument(mupdfDoc, rules = CONFERENCES.sec27) {
   try {
     if (mupdfDoc.needsPassword()) throw new Error("the file is password-protected");
     doc = analyze(mupdfDoc, rules);
+    // a poster, known by its title, has its own rules (see the profile)
+    const title = titleLines(doc, rules).map((l) => l.text).join(" ");
+    if (rules.poster?.match.test(title)) {
+      rules = Object.freeze({ ...rules, ...rules.poster, isPoster: true });
+    }
   } catch (exc) {
     return { version: VERSION, ok: false, stats: {},
              findings: [report("parse", { verb: "analyze",
@@ -1574,6 +1598,7 @@ export function checkDocument(mupdfDoc, rules = CONFERENCES.sec27) {
       landmarks,                              // References + appendices, by page
       body_pages_limit: rules.pages.body ?? null, // ui: "body limit" caption
       camera_ready: !!rules.cameraReady,
+      poster: !!rules.isPoster,
       block_window: [rules.blockX0, rules.blockY0,   // ui: green overlay
                      rules.blockX0 + rules.blockW, rules.blockY0 + rules.blockH],
       page_boxes: doc.pages.map((p) => asList(contentBBox(p))), // ui: blue
@@ -1601,7 +1626,8 @@ export function checkPdf(data, rules = CONFERENCES.sec27) {
 // Human-readable report, shared by the CLI and the web page's copy button.
 export function formatReport(name, result) {
   const out = [`== ${name} (checker v${result.version}` +
-               `${result.stats.camera_ready ? ", camera-ready" : ""})`];
+               `${result.stats.camera_ready ? ", camera-ready" : ""}` +
+               `${result.stats.poster ? ", poster" : ""})`];
   const s = result.stats;
   if (s.pages) {
     const marks = s.landmarks.length
