@@ -1063,10 +1063,13 @@ function checkFont(doc, r) {
 // what tells a shrunken label -- the abuse makes the label small and leaves
 // the prose alone -- from a bold cell in a small-print table, and demanding
 // it right beside the label keeps out the next column of a centered heading.
+// Prose has lowercase words: a figure's digits or a heading's small caps
+// beside bold text make no label.
 function paragraphLabel(doc, page, line) {
   return line.nfonts === 1 && BOLD_RE.test(line.font)
     && beside(page, line).some((n) => n.x0 < line.x1 + MERGE_GAP
-      && Math.abs(n.size - doc.bodySize) <= BODY_TOL);
+      && Math.abs(n.size - doc.bodySize) <= BODY_TOL
+      && /\p{Ll}{2}/u.test(n.text));
 }
 
 // The abstract: the page-1 prose under its heading, down to the first

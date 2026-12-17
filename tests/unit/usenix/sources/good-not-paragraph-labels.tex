@@ -1,0 +1,66 @@
+% =============================================================================
+% good-not-paragraph-labels -- bold text beside body-size text that is no
+% run-in \paragraph label, so its size says nothing about squeezing.
+%
+% Two flavours: a \subsection titled in small caps alone (its 12 pt number
+% beside the smaller small-caps letters), and a figure's tiny bold row labels
+% beside body-size digits. Neither has prose beside it.
+%
+% Expected checker outcome: PASS with zero findings.
+% =============================================================================
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix}
+\usepackage{lipsum}
+
+\date{}
+\title{\Large \bf Bold Text That Is No Paragraph Label}
+\author{{\rm Alice Anonymous}\\One University \and {\rm Bob Blinded}\\Two Institute}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\lipsum[1][1-5]
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-3]
+
+\subsection{\textsc{Gadget}}
+\lipsum[4]
+
+\subsection{\textsc{Widget}}
+\lipsum[5]
+
+\section{Design}
+\lipsum[6]
+
+\begin{figure}[h]
+\centering
+\begin{tabular}{l@{\quad}cccccc}
+\textbf{\tiny A} & 1 & 1 & 0 & 1 & 0 & 0 \\
+\textbf{\tiny B} & 0 & 0 & 1 & 0 & 1 & 1 \\
+\textbf{\tiny C} & 1 & 0 & 1 & 1 & 0 & 1 \\
+\end{tabular}
+\caption{A table of bits with bold row labels.}
+\end{figure}
+
+\lipsum[7]
+
+\section{Evaluation}
+\lipsum[8-9]
+
+\appendix
+\section*{Ethical Considerations}
+This synthetic test paper raises no ethical concerns.
+
+\section*{Open Science}
+All artifacts of this test live in the checker repository.
+
+\begin{thebibliography}{2}
+\bibitem{osbook} R.~H.\ Arpaci-Dusseau and A.~C.\ Arpaci-Dusseau.
+  \emph{Operating Systems: Three Easy Pieces}. Arpaci-Dusseau Books, 2015.
+\bibitem{esx} C.~A.\ Waldspurger. Memory resource management in VMware ESX
+  server. In \emph{OSDI}, 2002.
+\end{thebibliography}
+\end{document}

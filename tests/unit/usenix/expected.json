@@ -106,6 +106,10 @@
       "purpose": "a tight enumerate with bold labels is not read as squeezed headings",
       "ok": true, "findings": [] },
 
+    { "name": "good-not-paragraph-labels",
+      "purpose": "bold text beside digits or small caps is no run-in label",
+      "ok": true, "findings": [] },
+
     { "name": "good-paragraph-labels",
       "purpose": "run-in bold \\paragraph/\\textbf labels are not squeezed headings",
       "ok": true, "findings": [] },
