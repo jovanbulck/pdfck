@@ -287,6 +287,15 @@
       "purpose": "the same final paper checked as a submission: the named authors fail",
       "ok": false, "must": [["error", "anonymity"]] },
 
+    { "name": "good-camera-ready-badges",
+      "purpose": "a final paper with artifact badges in page 1's top margin",
+      "ok": true, "findings": [],
+      "cameraReady": true },
+
+    { "name": "good-camera-ready-badges",
+      "purpose": "the same badges in a submission: graphics outside the block",
+      "ok": false, "must": [["error", "anonymity"], ["warning", "text-block"]] },
+
     { "name": "good-camera-ready-long",
       "purpose": "final paper using all 20 pages: a body far past 13 pages is fine there",
       "ok": true, "findings": [],

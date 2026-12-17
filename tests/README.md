@@ -7,7 +7,8 @@ one `.tex` + compiled `.pdf` per case, built on the official template
 (vendored in `<template>/template/`) with `lipsum` filler, and checked
 against the conference its `expected.json` names (`conf`):
 
-- `usenix/`: the [USENIX Security '27 template](https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip)
+- `usenix/`: the [USENIX Security '27 template](https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip),
+  and the [artifact evaluation badges](https://secartifacts.github.io/usenixsec2027/appendix/usenix-security-27-badges.zip) (`usenixbadges.sty`)
 - `lncs/`: Springer's [LNCS template](https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines) (`llncs.cls` 2.25)
 
 Each source's header comment states what it tests and the expected outcome; the name states the expectation:

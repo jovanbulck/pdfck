@@ -31,6 +31,7 @@
 //                 required  a missing section fails (default: it warns)
 //   camera      final papers: fields that replace the above, plus
 //                 pageNumbers: false  page numbers must be suppressed
+//                 badges: true        page 1's top margin may hold badges
 // A layout field of the template may be overridden too.
 const V = new URL(import.meta.url).search;
 const load = async (path) => (await import(`../${path}.js${V}`)).default;
@@ -63,7 +64,7 @@ const TEMPLATES = { usenix: await load("templates/usenix"),
                     lncs: await load("templates/lncs") };
 const RULES = ["template", "base", "name", "cfp", "anonymous", "pages",
                "sections", "camera"];
-const MODES = ["pageNumbers"];
+const MODES = ["pageNumbers", "badges"];
 const PAGES = ["body", "minBody", "references", "appendices", "total"];
 const SECTION = ["id", "title", "match", "required"];
 

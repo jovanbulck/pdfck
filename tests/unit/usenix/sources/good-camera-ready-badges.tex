@@ -1,0 +1,53 @@
+% =============================================================================
+% good-camera-ready-badges -- a final paper with artifact badges.
+%
+% The compliant final paper with all three artifact evaluation badges, set
+% by the official usenixbadges package in page 1's top margin.
+%
+% Expected checker outcome (camera-ready mode): PASS with zero findings; in submission mode, the named authors fail [anonymity] and the badges fall outside the block [text-block].
+% =============================================================================
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix}
+\usepackage{lipsum}
+\usepackage[available,functional,reproduced]{usenixbadges}
+\pagestyle{empty}
+
+\date{}
+\title{\Large \bf A Compliant Final Paper}
+\author{{\rm Alice Example}\\Example University\\alice@example.edu
+  \and {\rm Bob Example}\\Example Institute\\bob@example.org}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\lipsum[1][1-5]
+\end{abstract}
+
+\section{Introduction}
+\lipsum[2-4]
+
+\section{Design}
+\lipsum[5-7]
+
+\section{Evaluation}
+\lipsum[8-9]
+
+\section*{Acknowledgments}
+This work was funded by an example grant.
+
+\appendix
+\section*{Ethical Considerations}
+This synthetic test paper raises no ethical concerns.
+
+\section*{Open Science}
+All artifacts of this test live in the checker repository.
+
+\begin{thebibliography}{2}
+\bibitem{osbook} R.~H.\ Arpaci-Dusseau and A.~C.\ Arpaci-Dusseau.
+  \emph{Operating Systems: Three Easy Pieces}. Arpaci-Dusseau Books, 2015.
+\bibitem{esx} C.~A.\ Waldspurger. Memory resource management in VMware ESX
+  server. In \emph{OSDI}, 2002.
+\end{thebibliography}
+\end{document}

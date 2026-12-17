@@ -1003,8 +1003,11 @@ function checkTextBlock(doc, r) {
           out: i.out, wide: i.wide.length, tall: i.tall.length, systematic, r },
         { page: i.p.number, bbox: asList(box) }));
     } else {
-      const box = i.p.gfx.reduce((b, g) => union(b, g),
-                                 i.pl.reduce((b, l) => union(b, l), null));
+      // final papers may carry badges in page 1's top margin
+      const gfx = i.p.gfx.filter((g) =>
+        !(r.badges && i.p.number === 1 && g.y1 <= r.blockY0));
+      const box = gfx.reduce((b, g) => union(b, g),
+                             i.pl.reduce((b, l) => union(b, l), null));
       if (!box) continue;
       const w = box.x1 - box.x0, h = box.y1 - box.y0;
       if (w > r.blockW + r.graphicsTol || h > r.blockH + r.graphicsTol) {
