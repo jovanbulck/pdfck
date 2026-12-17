@@ -63,6 +63,8 @@ const OVERFULL_MAX = 3;      // overfull prose lines a page may have (see
 const URL_SLACK = 0.6;        // a URL may end this far (em) past the edge: one
                              // typewriter character, whose box a "." or "/"
                              // barely inks
+const LAST_LINE_TOL = 5;     // a baseline this close below the block's bottom
+                             // edge (a subscript's) is the last line's (pt)
 const ASCENT = 0.8;          // ink reaches this far above the baseline (em)
 const DESCENT = 0.25;        // and this far below it
 const FLOAT_GAP = 15;        // \textfloatsep sets floats off by more than this
@@ -973,7 +975,10 @@ function checkTextBlock(doc, r) {
     if (wide.length <= OVERFULL_MAX && wide.every((l) =>
         Math.max(x.lo - l.x0, l.x1 - x.hi) <= r.overfullTol
         && Math.abs(l.size - doc.bodySize) <= BODY_TOL)) wide = [];
-    const tall = pl.filter((l) => l.y0 < y.lo || l.y1 > y.hi);
+    // a column's last baseline sits on the bottom edge: what hangs below it
+    // (descenders, subscripts, sum limits) is part of that line
+    const tall = pl.filter((l) => l.y0 < y.lo || (l.y1 > y.hi
+      && l.baseline > r.blockY0 + r.blockH + LAST_LINE_TOL));
     const culprits = wide.concat(tall.filter((l) => !wide.includes(l)));
     const out = culprits.length ? Math.max(...culprits.flatMap((l) =>
       [x.lo - l.x0, l.x1 - x.hi, y.lo - l.y0, l.y1 - y.hi])) : 0;
