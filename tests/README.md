@@ -68,4 +68,5 @@ read that repository), on pushes only. To run the checks locally, get the
 volumes from their publishers:
 
 - USENIX Security '26: the [full proceedings](https://www.usenix.org/sites/default/files/sec26_full_proceedings.pdf) (open access)
+- uASC '26: the nine full papers linked from its [program](https://uasc.cc/2026/program.html) (open access), combined into one PDF with a bookmark per paper (`uasc26-<author>`), as `split-usenix.sh` expects
 - DIMVA 2025: Springer LNCS, [Part I](https://link.springer.com/book/10.1007/978-3-031-97620-9) and [Part II](https://link.springer.com/book/10.1007/978-3-031-97623-0) (copyrighted; never commit them, nor text from them)

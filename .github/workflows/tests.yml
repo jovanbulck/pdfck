@@ -82,13 +82,15 @@ jobs:
       - run: sudo apt-get install -y --no-install-recommends qpdf
       - run: |
           gh release download proceedings --repo jovanbulck/pdfck-data \
-            --pattern sec26.pdf
+            --pattern sec26.pdf --pattern uasc26.pdf
           sha256sum -c <<EOF
           5d36ca4889464ae5f0471e334f6400b6f3b1d1d0aa22559866e1a3ec8608d263  sec26.pdf
+          c0ba8e888966c58b0cb207b827ae49e6a6c77c7b501c75f1b69d8a1334e709f4  uasc26.pdf
           EOF
         env:
           GH_TOKEN: ${{ secrets.PROCEEDINGS_TOKEN }}
       - run: tests/proceedings/check.sh sec26.pdf sec26 sec26
+      - run: tests/proceedings/check.sh uasc26.pdf uasc26 uasc26
       - uses: actions/upload-artifact@v4
         with:
           name: proceedings-report
@@ -96,6 +98,7 @@ jobs:
             */report.jsonl
             */findings.txt
       - run: diff tests/proceedings/sec26.expected sec26/findings.txt
+      - run: diff tests/proceedings/uasc26.expected uasc26/findings.txt
 
   # The same for DIMVA '25 (Springer LNCS, two volumes), fetched the same
   # way. The volumes are copyrighted: logs show findings, never the papers'
