@@ -18,7 +18,6 @@ chen-yuetian error open-science p.-
 chen-yuetian warning heading-size p.1,3,4,8,13,14
 chen-yuntian warning text-block p.1
 chen-yuntian warning title-space p.1
-cremers warning url p.18
 daffalla warning text-block p.11
 daffalla warning text-block p.19
 daneshmand error heading-space p.6,9,10,11,12,15
@@ -50,8 +49,8 @@ klostermeyer error title-space p.1
 knabenhans error caption-size p.3,5,7,8,10,11,12,13,14
 limes error caption-size p.3,5,9
 li-rui error heading-size p.3,4,5,6,7,8,9,10,11,12,13
+li-ruixuan warning url p.19
 liu-jinyuan error title-space p.1
-liu-jinyuan warning url p.8
 liu-ranyang warning text-block p.10
 liu-yi error title-space p.1
 liu-yijing warning text-block p.19
@@ -62,7 +61,6 @@ miranda-pascual error title-space p.1
 nguyen-khoa warning paragraph-size p.10
 pang-kaiyi warning two-column p.13
 pang-xiaoyi warning title-space p.1
-pasquini warning url p.5
 peng-jiaqian error title-space p.1
 qi-bing error title-space p.1
 rao warning url p.1
@@ -72,7 +70,6 @@ shi-siping warning text-block p.7
 song-qiyang error title-space p.1
 spyridakis warning url p.10
 sun-tong warning text-block p.8
-sun-tong warning url p.12
 tan error caption-size p.9,11,12,13
 tang-kunsheng error title-space p.1
 thang error title-space p.1

@@ -72,14 +72,9 @@ const MERGE_GAP = 16;        // fragments this close share a visual row (the
                              // template's column gutter is ~21 pt)
 
 const BOLD_RE = /bold|medi|heavy|black/i; // Nimbus bold = "-Medi"
-// typewriter fonts, as \url and \texttt set them: Courier/Nimbus Mono
-// ("NimbusMonL", "NimbusMonoPS"), Computer Modern (CMTT, cm-super SFTT),
-// Latin Modern, and the like
-const MONO_RE = /mono|monl|courier|cmtt|sftt|lmtt|txtt|typewriter|inconsolata/i;
-// a word that names a URL: a scheme or "www." in any type, or a host or path
-// set in typewriter type (where "and/or" is no URL)
-const URL_SCHEME_RE = /^\W*([a-z][\w+.-]*:\/\/|www\.)/i;
-const URL_PATH_RE = /[\w~-]\/[\w~.-]|\w\.[a-z]{2,}\//i;
+// a word that is a URL: a scheme ("https://", "doi:"), "www." or a host
+// ("github.com/...")
+const URL_RE = /^\W*([a-z][\w+.-]*:\/\/|doi:|www\.|[\w-]+(\.[\w-]+)*\.[a-z]{2,}\/)/i;
 // the CFP mandates these appendix titles verbatim ("this appendix must have
 // exactly this title"), optionally numbered or lettered by \appendix
 const REFS_RE = /^\s*(\d{1,2}|[A-Za-z])?[.\s]*(references|bibliography)\s*$/i;
@@ -541,7 +536,7 @@ function extractText(page, pageno) {
       size, font: mode(cur.fonts),
       nfonts: cur.fonts.size,  // 1 = uniformly styled row (see isHeading)
       chars: cur.text.replace(/\s/g, "").length,
-      words: cur.words,        // [{text, x1, mono}], left to right
+      words: cur.words,        // [{text, x1}], left to right
     };
     for (const [size, count] of cur.sizes) tally(sizes, size, count);
     for (const [font, count] of cur.fonts) tally(fonts, font, count);
@@ -584,11 +579,8 @@ function extractText(page, pageno) {
       cur.y0 = Math.min(cur.y0, Math.max(uly, ury, origin[1] - ASCENT * size));
       cur.x1 = Math.max(cur.x1, urx, lrx);
       cur.y1 = Math.max(cur.y1, Math.min(lly, lry, origin[1] + DESCENT * size));
-      // a word is typewriter if its first glyph is (a URL's trailing comma
-      // is not)
       if (!cur.word) {
-        cur.word = { text: "", x1: -Infinity,
-                     mono: MONO_RE.test(fontName) };
+        cur.word = { text: "", x1: -Infinity };
         cur.words.push(cur.word);
       }
       cur.word.text += char;
@@ -928,20 +920,25 @@ function checkPageSize(doc, r) {
 // URL. LaTeX breaks \url only at its slashes and dots, and \texttt not at
 // all, so one long URL overruns the line it ends up on: an honest slip that
 // gains no room. A URL that \url broke at the end of the line above carries
-// on here as a typewriter word with neither scheme nor slash.
+// on here, without its scheme, as the line's first word.
 function urlOverrun(page, line, edge) {
   const words = line.words || [];
   const word = words.find((w) => w.x1 > edge);
   if (!word) return null;
-  const url = (w) => URL_SCHEME_RE.test(w.text)
-                     || (w.mono && URL_PATH_RE.test(w.text));
-  if (url(word)) return word;
-  if (!word.mono || word !== words[0]) return null;
+  if (URL_RE.test(word.text)) return word;
+  return word === words[0] && continuesUrl(page, line) ? word : null;
+}
+
+// Whether `line` carries on a URL from the line above: one that ends with a
+// URL, or carries one on itself.
+function continuesUrl(page, line, depth = 0) {
   const above = page.lines.find((a) => a.baseline < line.baseline
     && line.baseline - a.baseline < 1.5 * line.size
     && a.x0 < line.x1 && a.x1 > line.x0);
   const last = above?.words?.at(-1);
-  return last && last.mono && url(last) ? word : null;
+  if (!last || depth > 10) return false;
+  return URL_RE.test(last.text)
+    || (above.words.length === 1 && continuesUrl(page, above, depth + 1));
 }
 
 // Lines that overrun the right margin only by a URL, or in two columns run
