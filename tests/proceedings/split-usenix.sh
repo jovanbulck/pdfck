@@ -7,6 +7,8 @@
 # bookmarks) into <outdir>/papers/<author>.pdf, and strips the footer stamp
 # USENIX adds to every page. Needs qpdf, jq and perl.
 set -eu
+# a damaged object qpdf repairs is a warning (exit 3), not a failure
+qpdf() { command qpdf --warning-exit-0 "$@"; }
 pdf=$1
 out=$2
 mkdir -p "$out/pages" "$out/papers"
