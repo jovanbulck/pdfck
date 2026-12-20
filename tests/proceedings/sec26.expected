@@ -8,7 +8,6 @@ bian-song warning url p.10
 blass warning text-block p.5
 blass warning text-block p.9
 chang-ian warning text-block p.18
-cheng warning text-block p.1
 chen-hongkai error page-limit p.-
 chen-hongkai warning two-column p.4
 chen-hung-mao error caption-size p.3,4,6,8,12,13,14,15
@@ -18,6 +17,7 @@ chen-yuetian error open-science p.-
 chen-yuetian warning heading-size p.1,3,4,8,13,14
 chen-yuntian warning text-block p.1
 chen-yuntian warning title-space p.1
+cheng warning text-block p.1
 daffalla warning text-block p.11
 daffalla warning text-block p.19
 daneshmand error heading-space p.6,9,10,11,12,15
@@ -33,10 +33,10 @@ gong-easy-hard warning text-block p.11
 gui error caption-size p.3,10,12,13,14
 hafezi error leading p.10
 hafezi warning two-column p.10
-herley warning text-block p.10
 he-yiling warning text-block p.19
-huang-yizhi warning text-block p.11
+herley warning text-block p.10
 hu-zhenkai warning two-column p.10
+huang-yizhi warning text-block p.11
 jiang-changyue error paragraph-size p.8
 jiang-changyue error title-space p.1
 kantchelian error caption-size p.9,10
@@ -47,9 +47,9 @@ kim-hodong warning paragraph-size p.7
 kim-juhee-dmguard error caption-size p.2,3,4,5,6,7,8,9,11,12,13,14
 klostermeyer error title-space p.1
 knabenhans error caption-size p.3,5,7,8,10,11,12,13,14
-limes error caption-size p.3,5,9
 li-rui error heading-size p.3,4,5,6,7,8,9,10,11,12,13
 li-ruixuan warning url p.19
+limes error caption-size p.3,5,9
 liu-jinyuan error title-space p.1
 liu-ranyang warning text-block p.10
 liu-yi error title-space p.1

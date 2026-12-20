@@ -11,6 +11,7 @@
 # "paper level rule pages" line per finding to <outdir>/findings.txt, to
 # diff against <conf>.expected. Needs jq, and what the splitter needs.
 set -eu
+export LC_ALL=C   # sort bytewise, as the .expected files are, on any machine
 vol=$1
 conf=$2
 out=$3
